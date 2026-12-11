@@ -1,0 +1,35 @@
+== Fecha ==
+vie 11 dic 2026 13:41:13 -05
+== Kernel ==
+6.12.121+deb13-amd64
+== Alcance ==
+Compilación del driver con el protocolo RGB alternativo del AN515-58 (quirk an515_58_rgb_fix).
+NO incluye firma MOK ni carga del módulo: esas pruebas requieren sudo y reinicio.
+
+== git commit base ==
+33edc80490636bfefce9dd61113664ee75f34fa5 Merge pull request #1 from StevenCuellar026/feat/an515-58-foundation
+
+== make clean && make ==
+make: se entra en el directorio '/home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver'
+make -C /lib/modules/6.12.121+deb13-amd64/build M=/home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver modules
+make[1]: se entra en el directorio '/usr/src/linux-headers-6.12.121+deb13-amd64'
+  CC [M]  /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.o
+/home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.c:566:28: warning: ‘quirk_acer_nitro_anv16_41’ defined but not used [-Wunused-variable]
+  566 |  static struct quirk_entry quirk_acer_nitro_anv16_41 = {
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~
+  MODPOST /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/Module.symvers
+  CC [M]  /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.mod.o
+  CC [M]  /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/.module-common.o
+  LD [M]  /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.ko
+  BTF [M] /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.ko
+make[1]: se sale del directorio '/usr/src/linux-headers-6.12.121+deb13-amd64'
+make: se sale del directorio '/home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver'
+
+== Resultado ==
+OK: linuwu_sense.ko generado (exit 0).
+
+== Artefacto ==
+-rw-rw-r-- 1 eveengc eveengc 874096 dic 11 13:41 driver/src/linuwu_sense.ko
+
+== Nota ==
+El warning de quirk_acer_nitro_anv16_41 definido pero no usado es preexistente del upstream.

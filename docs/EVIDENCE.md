@@ -47,6 +47,7 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 |---|---|---|---|
 | 2026-12-11 | `2026-12-11/00-baseline.txt` | Equipo, BIOS, kernel, `acer_wmi`, perfil `balanced`, sin LEDs | Línea base registrada |
 | 2026-12-11 | `2026-12-11/01-driver-build.txt` | Compilación limpia del driver parcheado en 6.12.121 | `linuwu_sense.ko` generado |
+| 2026-12-11 | `2026-12-11/02-rgb-driver-build.txt` | Compilación con el protocolo RGB alternativo del AN515-58 | `linuwu_sense.ko` generado; falta prueba física |
 
 ## Pendiente por fase
 
