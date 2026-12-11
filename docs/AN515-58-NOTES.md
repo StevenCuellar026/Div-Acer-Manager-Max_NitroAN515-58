@@ -73,9 +73,19 @@ El protocolo alternativo hace lo siguiente:
 3. Escribe cada zona con el método 6, en 4 bytes y con el brillo aplicado.
 4. Activa el modo estático con el payload de 16 bytes del método 20.
 
-Este fork portará ese protocolo a `driver/src/linuwu_sense.c` manteniendo el nombre del módulo.
+Este fork porta ese protocolo a `driver/src/linuwu_sense.c` manteniendo el nombre del módulo (`linuwu_sense`).
 
-**Riesgo:** el equipo de referencia usa BIOS V2.21. Si el protocolo no funciona aquí, no se avanza a la GUI hasta resolverlo con trazas de `dmesg`/WMI.
+**Estado de la implementación (2026-12-11):**
+
+- Nuevo campo de quirk `an515_58_rgb_fix`, activado solo en `quirk_acer_nitro_an515_58`.
+- El AN515-46 conserva el protocolo estándar (`quirk_acer_nitro_an515_46`), porque el alternativo no está probado en ese modelo.
+- `set_kb_status()` usa los bytes `{0, 1}` (índice 8 en cero, bandera de onda en el índice 3) cuando el quirk está activo.
+- `set_per_zone_color()` delega en `an515_58_write_zones()`, que hace `GET_GAMING_SYS_INFO` → `SET_GAMING_LED` → 4× método 6 con brillo aplicado → modo estático (método 20).
+- La restauración desde `/etc/four_zone_kb_state` reescribe los colores ya atenuados sin volver a aplicar el brillo, para no oscurecer el teclado en cada arranque.
+- Parche reproducible: `driver/patches/0002-an515-58-rgb-protocol.patch`.
+- Evidencia de compilación: `docs/evidence/2026-12-11/02-rgb-driver-build.txt`.
+
+**Riesgo:** el equipo de referencia usa BIOS V2.21. Si el protocolo no funciona aquí, no se avanza a la GUI hasta resolverlo con trazas de `dmesg`/WMI. El código compila, pero **aún no se ha probado en hardware**.
 
 ## 5. Decisión sobre el kernel
 

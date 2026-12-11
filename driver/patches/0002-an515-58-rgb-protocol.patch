@@ -1,0 +1,261 @@
+diff --git a/driver/src/linuwu_sense.c b/driver/src/linuwu_sense.c
+index 09828b3..064d9b8 100644
+--- a/driver/src/linuwu_sense.c
++++ b/driver/src/linuwu_sense.c
+@@ -109,6 +109,10 @@ MODULE_LICENSE("GPL");
+ #define ACER_WMID_SET_BACK_LOGO_METHODID 12
+ #define ACER_WMID_GET_BACK_LOGO_METHODID 13
+ 
++/* Gaming LED bits used by the AN515-58 keyboard lighting protocol */
++#define ACER_GAMING_KBL_SET_ON BIT(3)
++#define ACER_GAMING_KBL_SET_ALL_ZONES GENMASK_ULL(43, 40)
++
+ #define ACER_PREDATOR_V4_FAN_SPEED_READ_BIT_MASK GENMASK(20, 8)
+ #define ACER_GAMING_MISC_SETTING_STATUS_MASK GENMASK_ULL(7, 0)
+ #define ACER_GAMING_MISC_SETTING_INDEX_MASK GENMASK_ULL(7, 0)
+@@ -464,6 +468,7 @@ struct quirk_entry
+     u8 nitro_sense;
+     u8 four_zone_kb;
+     u8 back_logo; /* back lid logo/lightbar present */
++    u8 an515_58_rgb_fix; /* AN515-58 uses the alternative RGB protocol */
+ };
+ 
+ static struct quirk_entry *quirks;
+@@ -571,6 +576,13 @@ static struct quirk_entry quirk_acer_nitro_an16_43 = {
+  static struct quirk_entry quirk_acer_nitro_an515_58 = {
+     .nitro_sense = 1,
+     .four_zone_kb = 1,
++    .an515_58_rgb_fix = 1,
++ };
++
++/* AN515-46 shares the AN515-58 quirks but keeps the standard RGB protocol */
++static struct quirk_entry quirk_acer_nitro_an515_46 = {
++    .nitro_sense = 1,
++    .four_zone_kb = 1,
+  };
+ 
+ 
+@@ -687,7 +699,7 @@ static const struct dmi_system_id acer_quirks[] __initconst = {
+              DMI_MATCH(DMI_SYS_VENDOR, "Acer"),
+              DMI_MATCH(DMI_PRODUCT_NAME, "Nitro AN515-46"),
+          },
+-         .driver_data = &quirk_acer_nitro_an515_58,
++         .driver_data = &quirk_acer_nitro_an515_46,
+     },
+     {
+         .callback = dmi_matched,
+@@ -4045,13 +4057,32 @@ static acpi_status set_kb_status(int mode, int speed, int brightness,
+                                  int direction, int red, int green, int blue)
+ {
+     u64 resp = 0;
+-    u8 gmInput[16] = {mode, speed, brightness, 0, direction, red, green, blue, 3, 1, 0, 0, 0, 0, 0, 0};
++    u8 gmInput[16] = {0};
+ 
+     acpi_status status;
+     union acpi_object *obj;
+     struct acpi_buffer output = {ACPI_ALLOCATE_BUFFER, NULL};
+     struct acpi_buffer input = {(acpi_size)sizeof(gmInput), (void *)(gmInput)};
+ 
++    gmInput[0] = mode;
++    gmInput[1] = speed;
++    gmInput[2] = brightness;
++    gmInput[4] = direction;
++    gmInput[5] = red;
++    gmInput[6] = green;
++    gmInput[7] = blue;
++    gmInput[9] = 1;
++
++    /*
++     * The AN515-58 needs different constants in the effect buffer: the wave
++     * flag lives in byte 3 and the "unknown" byte 8 stays zero, whereas the
++     * standard protocol sends { 3, 1 } in bytes 8-9.
++     */
++    if (quirks->an515_58_rgb_fix)
++        gmInput[3] = mode == 0x3 ? 8 : 0;
++    else
++        gmInput[8] = 3;
++
+     status = wmi_evaluate_method(WMID_GUID4, 0, ACER_WMID_SET_GAMING_KB_BACKLIGHT_METHODID, &input, &output);
+     if (ACPI_FAILURE(status))
+         return status;
+@@ -4084,6 +4115,23 @@ static acpi_status set_kb_status(int mode, int speed, int brightness,
+     return status;
+ }
+ 
++/*
++ * Selects the static (per-zone) effect with the AN515-58 layout: the effect
++ * byte stays zero, only the brightness and the constant byte 9 are set.
++ */
++static acpi_status set_kb_static_mode(int brightness)
++{
++    u8 gmInput[16] = {0};
++    struct acpi_buffer input = {(acpi_size)sizeof(gmInput), (void *)gmInput};
++
++    gmInput[2] = brightness;
++    gmInput[9] = 1;
++
++    return wmi_evaluate_method(WMID_GUID4, 0,
++                               ACER_WMID_SET_GAMING_KB_BACKLIGHT_METHODID,
++                               &input, NULL);
++}
++
+ static acpi_status get_kb_status(struct get_four_zoned_kb_output *out)
+ {
+     u64 in = 1;
+@@ -4124,6 +4172,15 @@ struct per_zone_color
+     int brightness;
+ } __packed;
+ 
++/* Zone colour payload for the AN515-58 method 6, with brightness applied */
++struct an515_58_static_rgb_param
++{
++    u8 zone;
++    u8 red;
++    u8 green;
++    u8 blue;
++} __packed;
++
+ struct kb_state
+ {
+     u8 per_zone;
+@@ -4229,8 +4286,9 @@ static ssize_t four_zoned_rgb_kb_store(struct device *dev, struct device_attribu
+         speed = 0;
+         direction = 0;
+         break;
+-    case 0x1: // Breathing mode: Ignore speed
+-        speed = 0;
++    case 0x1: // Breathing mode: ignore speed except on the AN515-58
++        if (!quirks->an515_58_rgb_fix)
++            speed = 0;
+         direction = 0;
+         break;
+     case 0x2: // Neon mode: Ignore red, green, blue, and direction
+@@ -4305,12 +4363,98 @@ static acpi_status get_per_zone_color(struct per_zone_color *output)
+     return AE_OK;
+ }
+ 
++static acpi_status an515_58_write_zones(const u64 *zones, int brightness,
++                                        bool apply_brightness)
++{
++    acpi_status status;
++    u8 zone_ids[] = {0x1, 0x2, 0x4, 0x8};
++
++    status = WMI_gaming_execute_u64(ACER_WMID_GET_GAMING_SYS_INFO_METHODID, 0, NULL);
++    if (ACPI_FAILURE(status))
++    {
++        pr_err("Error polling gaming system info before RGB update: %s\n",
++               acpi_format_exception(status));
++        return status;
++    }
++
++    status = WMI_gaming_execute_u64(ACER_WMID_SET_GAMING_LED_METHODID,
++                                    ACER_GAMING_KBL_SET_ON |
++                                        ACER_GAMING_KBL_SET_ALL_ZONES,
++                                    NULL);
++    if (ACPI_FAILURE(status))
++    {
++        pr_err("Error enabling AN515-58 keyboard RGB zones: %s\n",
++               acpi_format_exception(status));
++        return status;
++    }
++
++    for (int i = 0; i < 4; i++)
++    {
++        struct an515_58_static_rgb_param params;
++        struct acpi_buffer acpi_input;
++        u64 color = zones[i];
++
++        params.zone = zone_ids[i];
++        if (apply_brightness)
++        {
++            params.red = (((color >> 16) & 0xff) * brightness) / 100;
++            params.green = (((color >> 8) & 0xff) * brightness) / 100;
++            params.blue = ((color & 0xff) * brightness) / 100;
++        }
++        else
++        {
++            params.red = (color >> 16) & 0xff;
++            params.green = (color >> 8) & 0xff;
++            params.blue = color & 0xff;
++        }
++
++        acpi_input.length = sizeof(params);
++        acpi_input.pointer = &params;
++
++        status = wmi_evaluate_method(WMID_GUID4, 0,
++                                     ACER_WMID_SET_GAMING_RGB_KB_METHODID,
++                                     &acpi_input, NULL);
++        if (ACPI_FAILURE(status))
++        {
++            pr_err("Error setting AN515-58 RGB color (zone %d): %s\n",
++                   i + 1, acpi_format_exception(status));
++            return status;
++        }
++    }
++
++    status = set_kb_static_mode(brightness);
++    if (ACPI_FAILURE(status))
++        pr_err("Error enabling AN515-58 static RGB mode: %s\n",
++               acpi_format_exception(status));
++
++    return status;
++}
++
+ static acpi_status set_per_zone_color(struct per_zone_color *input)
+ {
+     acpi_status status;
+     u64 *zones[] = {&input->zone1, &input->zone2, &input->zone3, &input->zone4};
+     u8 zone_ids[] = {0x1, 0x2, 0x4, 0x8};
+ 
++    /*
++     * The AN515-58 keyboard needs the alternative protocol found by
++     * fabiannabil1: poll the gaming system info, switch all zones on through
++     * the gaming LED method, write each colour as four bytes with the
++     * brightness already applied, then select the static effect. The standard
++     * protocol turns the keyboard off in static mode on this model (LS#99).
++     */
++    if (quirks->an515_58_rgb_fix)
++    {
++        u64 colors[4] = {input->zone1, input->zone2, input->zone3, input->zone4};
++
++        status = an515_58_write_zones(colors, input->brightness, true);
++        if (ACPI_FAILURE(status))
++            return status;
++
++        current_kb_state.per_zone = 1;
++        return AE_OK;
++    }
++
+     status = set_kb_status(0, 0, input->brightness, 0, 0, 0, 0);
+     if (ACPI_FAILURE(status))
+     {
+@@ -4498,7 +4642,28 @@ static int four_zone_kb_state_load(void)
+ 
+     if (current_kb_state.per_zone)
+     {
+-        status = set_per_zone_color(&current_kb_state.zones);
++        if (quirks->an515_58_rgb_fix)
++        {
++            u64 colors[4] = {
++                current_kb_state.zones.zone1,
++                current_kb_state.zones.zone2,
++                current_kb_state.zones.zone3,
++                current_kb_state.zones.zone4,
++            };
++
++            /*
++             * The state file stores the zone colours with the brightness
++             * already applied, so replay them as-is instead of dimming them a
++             * second time on every boot.
++             */
++            status = an515_58_write_zones(colors,
++                                          current_kb_state.zones.brightness,
++                                          false);
++        }
++        else
++        {
++            status = set_per_zone_color(&current_kb_state.zones);
++        }
+         if (ACPI_FAILURE(status))
+         {
+             pr_err("Error setting RGB KB status.\n");

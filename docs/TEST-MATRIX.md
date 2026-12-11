@@ -31,9 +31,9 @@ Estado real del hardware y de cada función. Se actualiza al final de cada fase.
 | Fan automático | `nitro_sense/fan_speed` = `0,0` | ❌ | ⬜ | ⬜ | Solo disponible con `linuwu_sense`. |
 | Fan manual | `nitro_sense/fan_speed` = `CPU,GPU` | ❌ | ⬜ | ⬜ | Rango 0–100. No usar 0 % bajo carga. |
 | Fan máximo | `nitro_sense/fan_speed` = `100,100` | ❌ | ⬜ | ⬜ | Prueba corta y volver a `0,0`. |
-| RGB 4 zonas (estático) | `four_zoned_kb/per_zone_mode` | ❌ | ⬜ | ⬜ | Requiere el protocolo alternativo del AN515-58. Riesgo conocido en BIOS V2.21. |
-| RGB efectos dinámicos | `four_zoned_kb/four_zone_mode` | ❌ | ⬜ | ⬜ | Modos 0–7, dirección 1–2. |
-| Brillo del teclado | `per_zone_mode` / `four_zone_mode` | ❌ | ⬜ | ⬜ | 0–100. |
+| RGB 4 zonas (estático) | `four_zoned_kb/per_zone_mode` | ❌ | ⬜ | ⬜ | Protocolo alternativo del AN515-58 implementado (`an515_58_rgb_fix`); pendiente de prueba física. |
+| RGB efectos dinámicos | `four_zoned_kb/four_zone_mode` | ❌ | ⬜ | ⬜ | Modos 0–7, dirección 1–2. Implementado; pendiente de prueba física. |
+| Brillo del teclado | `per_zone_mode` / `four_zone_mode` | ❌ | ⬜ | ⬜ | 0–100. El estático aplica el brillo a cada zona; la restauración no lo duplica. |
 | Timeout de retroiluminación | `nitro_sense/backlight_timeout` | ❌ | ⬜ | ⬜ | No expuesto por `acer_wmi`. |
 | Battery limiter | `nitro_sense/battery_limiter` | ❌ | ⬜ | ⬜ | En BIOS ≥ V2.19 el firmware acepta la orden pero no la aplica. |
 | Calibración de batería | `nitro_sense/battery_calibration` | ❌ | ⬜ | ⬜ | No usar sin supervisión. |
@@ -81,6 +81,13 @@ Recuperación si el teclado queda apagado:
 print 3,5,100,2,255,0,255 | sudo tee "$BASE/four_zoned_kb/four_zone_mode"
 ```
 
+Comprobaciones del protocolo alternativo del AN515-58:
+
+- `per_zone_mode` debe encender las cuatro zonas al instante, no apagarlas.
+- El brillo se aplica por zona en el propio RGB; no debe hacer falta un segundo ajuste.
+- Tras `sudo rmmod linuwu_sense` y volver a cargar, el estado guardado en `/etc/four_zone_kb_state` debe restaurar el mismo color y brillo (sin oscurecerse).
+- Si falla, revisar `sudo dmesg | grep -E 'linuwu_sense|AN515-58|RGB'` y adjuntar la salida como evidencia.
+
 ### 4. Diagnóstico
 
 ```zsh
@@ -94,3 +101,4 @@ sudo journalctl -u damx-daemon --no-pager | tail -100
 |---|---|---|---|
 | 2026-12-11 | Línea base | `acer_wmi`, perfil `balanced`, sin LEDs de teclado | `docs/evidence/2026-12-11/00-baseline.txt` |
 | 2026-12-11 | Fase 0 | Driver parcheado compila en 6.12.121 | `docs/evidence/2026-12-11/01-driver-build.txt` |
+| 2026-12-11 | Fase 1 (código) | Protocolo RGB alternativo del AN515-58 compila (`an515_58_rgb_fix`) | `docs/evidence/2026-12-11/02-rgb-driver-build.txt` |
