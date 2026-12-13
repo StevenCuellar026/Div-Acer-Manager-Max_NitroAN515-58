@@ -1,0 +1,95 @@
+== Fecha ==
+vie 11 dic 2026 14:14:21 -05
+== Kernel ==
+6.12.121+deb13-amd64
+== Secure Boot ==
+SecureBoot enabled
+
+== Antes ==
+acer_wmi               40960  0
+sparse_keymap          12288  1 acer_wmi
+platform_profile       12288  1 acer_wmi
+rfkill                 40960  10 acer_wmi,iwlmvm,bluetooth,cfg80211
+video                  81920  5 nvidia_wmi_ec_backlight,acer_wmi,xe,i915,nvidia_modeset
+wmi                    28672  4 video,nvidia_wmi_ec_backlight,acer_wmi,wmi_bmof
+
+== chown del .ko ==
+
+== rmmod acer_wmi ==
+
+== insmod linuwu_sense ==
+insmod: ERROR: could not insert module driver/src/linuwu_sense.ko: Key was rejected by service
+
+== Después ==
+
+== dmesg ==
+[   71.439454]  ? __count_memcg_events+0x53/0xf0
+[   71.439455]  ? count_memcg_events.constprop.0+0x1a/0x30
+[   71.439456]  ? handle_mm_fault+0x1c0/0x2c0
+[   71.439457]  ? do_user_addr_fault+0x367/0x650
+[   71.439459]  ? arch_exit_to_user_mode_prepare.isra.0+0x16/0xa0
+[   71.439460]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[   71.439463] RIP: 0033:0x7f3ac6fb65ae
+[   71.439480] Code: 08 0f 85 f5 4b ff ff 49 89 fb 48 89 f0 48 89 d7 48 89 ce 4c 89 c2 4d 89 ca 4c 8b 44 24 08 4c 8b 4c 24 10 4c 89 5c 24 08 0f 05 <c3> 66 2e 0f 1f 84 00 00 00 00 00 0f 1f 80 00 00 00 00 48 83 ec 08
+[   71.439481] RSP: 002b:00007ffdadf0aa38 EFLAGS: 00000246 ORIG_RAX: 0000000000000003
+[   71.439482] RAX: ffffffffffffffda RBX: 00007f3ac5b3b380 RCX: 00007f3ac6fb65ae
+[   71.439483] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 000000000000001c
+[   71.439484] RBP: 0000360c00190000 R08: 0000000000000000 R09: 0000000000000000
+[   71.439484] R10: 0000000000000000 R11: 0000000000000246 R12: 0000360c001926b8
+[   71.439485] R13: 00000000beef00a0 R14: 0000000000000020 R15: 0000000000000000
+[   71.439486]  </TASK>
+[   71.439487] ---[ end trace 0000000000000000 ]---
+[   71.501951] ------------[ cut here ]------------
+[   71.501953] WARNING: CPU: 3 PID: 3992 at /var/lib/dkms/nvidia-current/550.163.01/build/nvidia-drm/nvidia-drm-drv.c:1220 nv_drm_revoke_modeset_permission+0x327/0x340 [nvidia_drm]
+[   71.501962] Modules linked in: uinput sd_mod ccm nf_conntrack_netlink xt_nat xt_tcpudp veth xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set nft_chain_nat snd_seq_dummy nf_nat snd_hrtimer nf_conntrack snd_seq nf_defrag_ipv6 snd_seq_device nf_defrag_ipv4 xt_addrtype nft_compat nf_tables libcrc32c overlay rfcomm cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_drm(PO) nvidia_modeset(PO) nvidia(PO) nls_ascii nls_cp437 squashfs vfat fat loop snd_ctl_led snd_soc_skl_hda_dsp snd_soc_intel_sof_board_helpers snd_soc_intel_hda_dsp_common snd_sof_probes intel_uncore_frequency intel_uncore_frequency_common x86_pkg_temp_thermal snd_hda_codec_realtek snd_hda_codec_generic snd_hda_scodec_component snd_soc_dmic intel_powerclamp snd_sof_pci_intel_tgl coretemp snd_sof_pci_intel_cnl snd_sof_intel_hda_generic kvm_intel soundwire_intel soundwire_generic_allocation soundwire_cadence kvm snd_sof_intel_hda_common snd_soc_hdac_hda snd_sof_intel_hda_mlink snd_sof_intel_hda snd_sof_pci irqbypass
+[   71.501990]  snd_sof_xtensa_dsp crct10dif_pclmul snd_sof ghash_clmulni_intel sha512_ssse3 iwlmvm snd_sof_utils sha256_ssse3 snd_soc_acpi_intel_match sha1_ssse3 snd_soc_acpi aesni_intel soundwire_bus gf128mul snd_soc_avs crypto_simd mac80211 cryptd snd_soc_hda_codec rapl snd_hda_ext_core intel_cstate snd_soc_core btusb snd_hda_codec_hdmi snd_compress btrtl snd_pcm_dmaengine libarc4 btintel snd_hda_intel btbcm snd_intel_dspcfg btmtk snd_intel_sdw_acpi iwlwifi snd_hda_codec uvcvideo processor_thermal_device_pci videobuf2_vmalloc bluetooth snd_hda_core processor_thermal_device uvc videobuf2_memops processor_thermal_wt_hint snd_hwdep videobuf2_v4l2 cfg80211 processor_thermal_rfim snd_pcm processor_thermal_rapl intel_rapl_msr mei_hdcp videodev mei_pxp acer_wmi intel_rapl_common snd_timer intel_uncore mei_me videobuf2_common sparse_keymap ecdh_generic platform_profile processor_thermal_wt_req spd5118 nvidia_wmi_ec_backlight pcspkr snd wmi_bmof mc mei processor_thermal_power_floor rfkill soundcore processor_thermal_mbox
+[   71.502021]  intel_pmc_core intel_vsec int3403_thermal int3400_thermal pmt_telemetry ac int340x_thermal_zone acpi_pad acpi_thermal_rel pmt_class acer_wireless joydev evdev msr i2c_dev parport_pc ppdev lp parport efi_pstore configfs nfnetlink zstd zram lz4hc_compress lz4_compress efivarfs ip_tables x_tables autofs4 ext4 crc16 mbcache jbd2 crc32c_generic usbhid xe drm_gpuvm drm_exec gpu_sched drm_suballoc_helper drm_ttm_helper i915 ahci libahci libata drm_buddy i2c_algo_bit nvme drm_display_helper scsi_mod nvme_core hid_multitouch cec scsi_common hid_generic nvme_auth iTCO_wdt xhci_pci rc_core i2c_hid_acpi intel_pmc_bxt xhci_hcd i2c_hid ttm ucsi_acpi iTCO_vendor_support r8169 hid drm_kms_helper typec_ucsi watchdog realtek usbcore intel_lpss_pci typec crc32_pclmul mdio_devres intel_lpss i2c_i801 thunderbolt roles video drm crc32c_intel libphy serio_raw vmd idma64 i2c_smbus usb_common battery wmi button
+[   71.502057] CPU: 3 UID: 1000 PID: 3992 Comm: code Tainted: P        W  O       6.12.121+deb13-amd64 #1  Debian 6.12.121-1
+[   71.502060] Tainted: [P]=PROPRIETARY_MODULE, [W]=WARN, [O]=OOT_MODULE
+[   71.502061] Hardware name: Acer Nitro AN515-58/Jimny_ADH, BIOS V2.21 06/09/2026
+[   71.502062] RIP: 0010:nv_drm_revoke_modeset_permission+0x327/0x340 [nvidia_drm]
+[   71.502065] Code: fd ff ff 49 8d bc 24 70 01 00 00 e8 93 d0 c2 d6 e9 57 fd ff ff 49 8d bc 24 70 01 00 00 89 04 24 e8 3e c7 c2 d6 8b 04 24 eb 9c <0f> 0b e9 d0 fd ff ff b8 ea ff ff ff e9 4c fd ff ff e8 63 48 c2 d6
+[   71.502066] RSP: 0018:ffffcd08ccc87d50 EFLAGS: 00010246
+[   71.502067] RAX: 0000000000000000 RBX: ffff8a0cc3507600 RCX: ffffffffc05fdd22
+[   71.502068] RDX: 0000000000000004 RSI: 0000000000000000 RDI: ffff8a0cb8adc170
+[   71.502069] RBP: ffff8a0bb33ef848 R08: ffff8a0bb33ef848 R09: ffff8a0cc3505000
+[   71.502070] R10: ffffcd08ccc87d18 R11: 0000000000000000 R12: ffff8a0cb8adc000
+[   71.502070] R13: ffff8a0cc35076e0 R14: ffff8a0cc35076e0 R15: dead000000000100
+[   71.502071] FS:  00007f3ac5b3b380(0000) GS:ffff8a0e27380000(0000) knlGS:0000000000000000
+[   71.502072] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[   71.502073] CR2: 000055842b7dd776 CR3: 00000001051a2001 CR4: 0000000000f72ef0
+[   71.502074] PKRU: 55555558
+[   71.502075] Call Trace:
+[   71.502076]  <TASK>
+[   71.502080]  drm_file_free+0x218/0x270 [drm]
+[   71.502113]  drm_release+0x5e/0xe0 [drm]
+[   71.502131]  __fput+0xe3/0x2b0
+[   71.502134]  __x64_sys_close+0x3c/0x80
+[   71.502135]  do_syscall_64+0x87/0x1b0
+[   71.502138]  ? count_memcg_events.constprop.0+0x1a/0x30
+[   71.502139]  ? handle_mm_fault+0x1c0/0x2c0
+[   71.502141]  ? do_user_addr_fault+0x367/0x650
+[   71.502143]  ? arch_exit_to_user_mode_prepare.isra.0+0x16/0xa0
+[   71.502145]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[   71.502147] RIP: 0033:0x7f3ac6fb65ae
+[   71.502168] Code: 08 0f 85 f5 4b ff ff 49 89 fb 48 89 f0 48 89 d7 48 89 ce 4c 89 c2 4d 89 ca 4c 8b 44 24 08 4c 8b 4c 24 10 4c 89 5c 24 08 0f 05 <c3> 66 2e 0f 1f 84 00 00 00 00 00 0f 1f 80 00 00 00 00 48 83 ec 08
+[   71.502169] RSP: 002b:00007ffdadf0bb78 EFLAGS: 00000246 ORIG_RAX: 0000000000000003
+[   71.502171] RAX: ffffffffffffffda RBX: 00007f3ac5b3b380 RCX: 00007f3ac6fb65ae
+[   71.502171] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 000000000000001b
+[   71.502172] RBP: 00007ffdadf0bbf0 R08: 0000000000000000 R09: 0000000000000000
+[   71.502173] R10: 0000000000000000 R11: 0000000000000246 R12: 0000360c00c7c160
+[   71.502173] R13: 0000360c00c42048 R14: 0000360c000b8020 R15: 0000360c00c7c170
+[   71.502174]  </TASK>
+[   71.502175] ---[ end trace 0000000000000000 ]---
+[  528.147361] acer_wmi: Acer Laptop WMI Extras unloaded
+[  528.228308] Loading of unsigned module is rejected
+
+== sysfs nitro_sense ==
+ls: no se puede acceder a '/sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/nitro_sense': No existe el fichero o el directorio
+
+== sysfs four_zoned_kb ==
+ls: no se puede acceder a '/sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/four_zoned_kb': No existe el fichero o el directorio
+
+== platform_profile ==
+cat: /sys/firmware/acpi/platform_profile_choices: No existe el fichero o el directorio
+cat: /sys/firmware/acpi/platform_profile: No existe el fichero o el directorio

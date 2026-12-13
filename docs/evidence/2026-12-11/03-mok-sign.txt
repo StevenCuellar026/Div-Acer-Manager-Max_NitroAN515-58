@@ -1,0 +1,14 @@
+== DAMX — firma MOK del módulo ==
+Kernel:    6.12.121+deb13-amd64
+Módulo:    /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.ko
+sign-file: /usr/src/linux-headers-6.12.121+deb13-amd64/scripts/sign-file
+Clave:     /var/lib/damx/secureboot/MOK.priv / /var/lib/damx/secureboot/MOK.der
+
+No existe la clave MOK; generando una nueva...
+Clave creada en /var/lib/damx/secureboot
+
+Firmando el módulo...
+OK: firma aplicada (PKCS#7, sha256)
+Huella SHA-256: 23:E9:2F:6A:C0:33:32:2E:95:E1:7B:32:CD:8A:9D:D8:F8:B1:97:84:E4:A7:F4:C0:E2:84:AE:95:6D:DB:CF:91
+
+La clave ya está inscrita en MOK. El módulo se puede cargar tras el próximo arranque.

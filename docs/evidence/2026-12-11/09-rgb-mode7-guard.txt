@@ -1,0 +1,42 @@
+== Fecha ==
+vie 11 dic 2026 14:54:50 -05
+
+== Firma y recarga ==
+== DAMX — firma MOK del módulo ==
+Kernel:    6.12.121+deb13-amd64
+Módulo:    /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.ko
+sign-file: /usr/src/linux-headers-6.12.121+deb13-amd64/scripts/sign-file
+Clave:     /var/lib/damx/secureboot/MOK.priv / /var/lib/damx/secureboot/MOK.der
+
+Usando la clave MOK existente.
+
+Firmando el módulo...
+OK: firma aplicada (PKCS#7, sha256)
+Firmante: DAMX-AN515-58 Module Signing
+Huella SHA-256: 23:E9:2F:6A:C0:33:32:2E:95:E1:7B:32:CD:8A:9D:D8:F8:B1:97:84:E4:A7:F4:C0:E2:84:AE:95:6D:DB:CF:91
+
+La clave YA está inscrita en MOK (SHA-1: 78:74:82:e4:10:d1:fc:83:63:2c:0b:53:9e:90:b2:1e:5b:b1:f8:b9).
+El módulo se puede cargar con Secure Boot activo.
+sig_id: PKCS#7
+lsmod: linuwu_sense           73728  0
+
+== M0: rojo uniforme (sigue funcionando) ==
+0,0,100,0,255,0,0
+per_zone_mode: ff0000,ff0000,ff0000,ff0000,100
+
+== M7: debe rechazarse y NO apagar el teclado ==
+7,5,100,0,255,255,0
+tee: '/sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/four_zoned_kb/four_zone_mode': La operación no está soportada
+exit de tee: 1
+per_zone_mode: ff0000,ff0000,ff0000,ff0000,100
+
+== dmesg del guard ==
+[ 2936.732413] linuwu_sense: Twinkling mode is not supported on the AN515-58
+[ 2961.434430] linuwu_sense: Twinkling mode is not supported on the AN515-58
+
+== Restaurar 4 zonas ==
+ff0000,00ff00,0000ff,ffffff,100
+per_zone_mode: ff0000,00ff00,0000ff,ffffff,100
+
+== Observación del usuario (2026-12-11) ==
+- M7 devuelve -EOPNOTSUPP y el teclado permanece en rojo: el guard funciona.
