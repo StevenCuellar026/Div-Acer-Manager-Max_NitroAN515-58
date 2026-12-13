@@ -1,0 +1,39 @@
+== Fecha ==
+vie 11 dic 2026 14:19:59 -05
+== Antes ==
+000000,000000,000000,000000,100
+0,0,100,0,0,0,0
+
+== Escritura: rojo, verde, azul, blanco, brillo 100 ==
+ff0000,00ff00,0000ff,ffffff,100
+
+== Después ==
+ff0000,00ff00,0000ff,ffffff,100
+0,0,100,0,0,0,0
+
+== dmesg ==
+[  601.863758] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 000000000000001a
+[  601.863759] RBP: 00007ffccf2a0310 R08: 0000000000000000 R09: 0000000000000000
+[  601.863759] R10: 0000000000000000 R11: 0000000000000246 R12: 0000000000000000
+[  601.863760] R13: 00007f8384132eb0 R14: 00007f838412df40 R15: 00000000fffffff9
+[  601.863762]  </TASK>
+[  601.863762] ---[ end trace 0000000000000000 ]---
+[  773.673526] linuwu_sense: Initializing Div-Linuwu-Sense - Version 25.701
+[  773.673533] linuwu_sense: Detected model type: Nitro AN515-58
+[  773.673578] linuwu_sense: Function bitmap for Communication Button: 0x801
+[  773.684583] input: Acer WMI hotkeys as /devices/virtual/input/input30
+[  773.703282] linuwu_sense: Setting up platform profile for gaming laptop
+[  773.709911] linuwu_sense: Supported thermal profiles bitmap: 0x33
+[  773.709915] linuwu_sense: Detecting thermal profiles: 
+[  773.709916] linuwu_sense:  - Quiet profile supported
+[  773.709918] linuwu_sense:  - Balanced profile supported
+[  773.709919] linuwu_sense:  - Balanced Performance profile supported
+[  773.709920] linuwu_sense:  - Performance profile supported
+[  773.709921] linuwu_sense: Max performance profile: 5, Last non-turbo profile: 1
+[  773.709928] linuwu_sense: Platform profile registered successfully on attempt 1
+[  773.710142] linuwu_sense: KB state file not found!
+
+== Observación del usuario ==
+A) El teclado se iluminó con 4 zonas: rojo, verde, azul y blanco (izq→der).
+Resultado: ÉXITO — el protocolo alternativo AN515-58 enciende el RGB estático.
+Nota: falta foto/vídeo según docs/EVIDENCE.md.

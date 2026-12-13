@@ -75,17 +75,34 @@ El protocolo alternativo hace lo siguiente:
 
 Este fork porta ese protocolo a `driver/src/linuwu_sense.c` manteniendo el nombre del módulo (`linuwu_sense`).
 
-**Estado de la implementación (2026-12-11):**
+**Estado de la implementación (probado en hardware, 2026-12-11):**
 
 - Nuevo campo de quirk `an515_58_rgb_fix`, activado solo en `quirk_acer_nitro_an515_58`.
 - El AN515-46 conserva el protocolo estándar (`quirk_acer_nitro_an515_46`), porque el alternativo no está probado en ese modelo.
 - `set_kb_status()` usa los bytes `{0, 1}` (índice 8 en cero, bandera de onda en el índice 3) cuando el quirk está activo.
 - `set_per_zone_color()` delega en `an515_58_write_zones()`, que hace `GET_GAMING_SYS_INFO` → `SET_GAMING_LED` → 4× método 6 con brillo aplicado → modo estático (método 20).
+- `four_zone_mode` con `mode=0` también usa `an515_58_write_zones()` replicando el color en las cuatro zonas. Sin esto, la ruta estándar apagaba el teclado.
 - La restauración desde `/etc/four_zone_kb_state` reescribe los colores ya atenuados sin volver a aplicar el brillo, para no oscurecer el teclado en cada arranque.
-- Parche reproducible: `driver/patches/0002-an515-58-rgb-protocol.patch`.
-- Evidencia de compilación: `docs/evidence/2026-12-11/02-rgb-driver-build.txt`.
+- El modo 7 (twinkling) **no está implementado por el firmware** del AN515-58: escribir `7,...` apagaba el teclado. Ahora se rechaza con `-EOPNOTSUPP` y la iluminación actual se mantiene.
+- Parche reproducible: `driver/patches/0002-an515-58-rgb-protocol.patch` (verificado: aplica sobre la base y reproduce el árbol exacto).
+- Evidencias: `docs/evidence/2026-12-11/06-rgb-static.txt`, `07-rgb-dynamic.txt` (+ `07-rgb-dynamic.mp4`), `08-rgb-static-fix.txt`, `09-rgb-mode7-guard.txt`.
 
-**Riesgo:** el equipo de referencia usa BIOS V2.21. Si el protocolo no funciona aquí, no se avanza a la GUI hasta resolverlo con trazas de `dmesg`/WMI. El código compila, pero **aún no se ha probado en hardware**.
+**Modos dinámicos verificados:**
+
+| Modo | Efecto | Estado |
+|---|---|---|
+| 0 | Static | ✅ (color uniforme por el protocolo alternativo) |
+| 1 | Breathing | ✅ |
+| 2 | Neon | ✅ |
+| 3 | Wave | ✅ |
+| 4 | Shifting | ✅ |
+| 5 | Zoom | ✅ |
+| 6 | Meteor | ✅ |
+| 7 | Twinkling | ❌ no implementado por el firmware; se rechaza |
+
+La referencia de Jafar para este modelo solo documenta los modos 0–5; el 6 funcionó igualmente en las pruebas. El brillo se aplica por zona (20 % → `0x33`, 100 % → `0xff`) y la diferencia es visible en hardware.
+
+**Riesgo residual:** el equipo de referencia usa BIOS V2.21. Una actualización de BIOS podría cambiar el comportamiento del EC; si eso pasa, repetir las pruebas de `docs/TEST-MATRIX.md` antes de dar el soporte por bueno.
 
 ## 5. Decisión sobre el kernel
 
@@ -107,6 +124,21 @@ Secure Boot está activado. El módulo se firma con una clave MOK propia:
 ```
 
 Pasos: generar clave → firmar `.ko` → `mokutil --import` → reiniciar → enrollar en la pantalla azul.
+
+El flujo está automatizado en `scripts/mok-sign.sh`:
+
+```zsh
+./scripts/mok-sign.sh          # genera la clave si no existe
+sudo ./scripts/mok-sign.sh     # firma driver/src/linuwu_sense.ko
+```
+
+Detalles importantes:
+
+- `mokutil --test-key` **devuelve 0 aunque la clave no esté inscrita** en algunas versiones. El script compara la huella SHA-1 real contra `mokutil --list-enrolled` y `mokutil --list-new`.
+- El script devuelve el `.ko` al usuario que invocó `sudo`, para no bloquear futuras compilaciones.
+- **No recompilar entre la firma y la carga**: cualquier `make` vuelve a enlazar el `.ko` y le quita la firma. Orden correcto:
+  `make -C driver` → `sudo ./scripts/mok-sign.sh` → `sudo insmod driver/src/linuwu_sense.ko`.
+- La clave privada vive en `/var/lib/damx/secureboot/` (root, `0600`) y nunca se sube al repositorio.
 
 Cada vez que se recompile el módulo hay que volver a firmarlo. En la Fase 3 esto se automatiza en el instalador.
 

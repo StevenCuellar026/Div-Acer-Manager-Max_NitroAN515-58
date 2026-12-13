@@ -1,0 +1,62 @@
+== Fecha ==
+vie 11 dic 2026 14:49:30 -05
+
+== Firma ==
+== DAMX — firma MOK del módulo ==
+Kernel:    6.12.121+deb13-amd64
+Módulo:    /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.ko
+sign-file: /usr/src/linux-headers-6.12.121+deb13-amd64/scripts/sign-file
+Clave:     /var/lib/damx/secureboot/MOK.priv / /var/lib/damx/secureboot/MOK.der
+
+Usando la clave MOK existente.
+
+Firmando el módulo...
+OK: firma aplicada (PKCS#7, sha256)
+Firmante: DAMX-AN515-58 Module Signing
+Huella SHA-256: 23:E9:2F:6A:C0:33:32:2E:95:E1:7B:32:CD:8A:9D:D8:F8:B1:97:84:E4:A7:F4:C0:E2:84:AE:95:6D:DB:CF:91
+
+La clave YA está inscrita en MOK (SHA-1: 78:74:82:e4:10:d1:fc:83:63:2c:0b:53:9e:90:b2:1e:5b:b1:f8:b9).
+El módulo se puede cargar con Secure Boot activo.
+sig_id: PKCS#7
+
+== Recarga del módulo ==
+lsmod: linuwu_sense           73728  0
+sparse_keymap          12288  1 linuwu_sense
+platform_profile       12288  1 linuwu_sense
+rfkill                 40960  10 linuwu_sense,iwlmvm,bluetooth,cfg80211
+video                  81920  5 linuwu_sense,nvidia_wmi_ec_backlight,xe,i915,nvidia_modeset
+wmi                    28672  4 linuwu_sense,video,nvidia_wmi_ec_backlight,wmi_bmof
+
+== Restauración tras recarga ==
+per_zone_mode: ff0000,00ff00,0000ff,ffffff,100
+[ 2675.532745] linuwu_sense:  - Quiet profile supported
+[ 2675.532746] linuwu_sense:  - Balanced profile supported
+[ 2675.532746] linuwu_sense:  - Balanced Performance profile supported
+[ 2675.532747] linuwu_sense:  - Performance profile supported
+[ 2675.532747] linuwu_sense: Max performance profile: 5, Last non-turbo profile: 1
+[ 2675.532750] linuwu_sense: Platform profile registered successfully on attempt 1
+[ 2675.532836] linuwu_sense: KB states loaded
+[ 2675.533109] linuwu_sense: KB states restored successfully
+
+== M0: rojo estático uniforme ==
+0,0,100,0,255,0,0
+leído four_zone_mode: 0,0,100,0,0,0,0
+leído per_zone_mode:  ff0000,ff0000,ff0000,ff0000,100
+
+== M7 con velocidad 5 (amarillo) ==
+7,5,100,0,255,255,0
+leído: 7,5,100,0,255,255,0
+
+== M7 con velocidad 9 (cian) ==
+7,9,100,0,0,255,255
+leído: 7,9,100,0,0,255,255
+
+== Restaurar 4 zonas ==
+ff0000,00ff00,0000ff,ffffff,100
+per_zone_mode: ff0000,00ff00,0000ff,ffffff,100
+
+== Observación del usuario (2026-12-11) ==
+- Tras recargar el módulo, las 4 zonas se restauraron correctamente.
+- M0 se puso rojo uniforme: el arreglo del modo estático funciona.
+- M7 (velocidades 5 y 9) no hizo nada y dejó el teclado apagado.
+- Conclusión: el firmware del AN515-58 no implementa el efecto 7.

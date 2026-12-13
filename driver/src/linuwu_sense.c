@@ -4210,6 +4210,9 @@ static ssize_t four_zoned_rgb_kb_show(struct device *dev, struct device_attribut
     return sprintf(buf, "%d,%d,%d,%d,%d,%d,%d\n", output.gmOutput[0], output.gmOutput[1], output.gmOutput[2], output.gmOutput[4], output.gmOutput[5], output.gmOutput[6], output.gmOutput[7]);
 }
 
+static acpi_status an515_58_write_zones(const u64 *zones, int brightness,
+                                        bool apply_brightness);
+
 static ssize_t four_zoned_rgb_kb_store(struct device *dev, struct device_attribute *attr, const char *buf, size_t count)
 {
     acpi_status status;
@@ -4316,6 +4319,41 @@ static ssize_t four_zoned_rgb_kb_store(struct device *dev, struct device_attribu
     default:
         pr_err("Invalid mode value.\n");
         return -EINVAL;
+    }
+
+    /*
+     * Effect 7 (twinkling) is not implemented by the AN515-58 EC: writing it
+     * turns the keyboard backlight off instead of starting an animation.
+     * Reject it so userspace cannot leave the keyboard dark by accident
+     * (verified on hardware 2026-12-11: modes 0-6 work, 7 goes dark).
+     */
+    if (quirks->an515_58_rgb_fix && mode == 0x7)
+    {
+        pr_info_once("Twinkling mode is not supported on the AN515-58\n");
+        return -EOPNOTSUPP;
+    }
+
+    /*
+     * The AN515-58 firmware turns the keyboard off when the standard static
+     * path (method 20 with effect 0) is used, which is why the per-zone
+     * protocol exists. Replay a uniform colour through the alternative
+     * protocol so a static single colour also works on this model.
+     */
+    if (quirks->an515_58_rgb_fix && mode == 0x0)
+    {
+        u64 color = ((u64)red << 16) | ((u64)green << 8) | (u64)blue;
+        u64 colors[4] = {color, color, color, color};
+
+        status = an515_58_write_zones(colors, brightness, true);
+        if (ACPI_FAILURE(status))
+        {
+            pr_err("Error setting AN515-58 static RGB: %s\n",
+                   acpi_format_exception(status));
+            return -ENODEV;
+        }
+
+        current_kb_state.per_zone = 1;
+        return count;
     }
 
     status = set_kb_status(mode, speed, brightness, direction, red, green, blue);

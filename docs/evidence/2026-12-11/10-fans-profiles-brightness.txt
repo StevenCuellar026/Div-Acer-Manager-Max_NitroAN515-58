@@ -1,0 +1,43 @@
+== Fecha ==
+vie 11 dic 2026 14:57:08 -05
+
+== Línea base ==
+fan_speed:   0,0
+fan1/fan2:   2777 / 3191 RPM
+temps:       51000 / 49000 / 50000 m°C
+perfil:      balanced
+
+== Brillo 20 % (rojo) ==
+ff0000,ff0000,ff0000,ff0000,20
+leído: 330000,330000,330000,330000,20
+
+== Brillo 100 % (rojo) ==
+ff0000,ff0000,ff0000,ff0000,100
+leído: ff0000,ff0000,ff0000,ff0000,100
+
+== Perfil: performance ==
+performance
+leído: performance
+
+== Perfil: balanced (restaurar) ==
+balanced
+leído: balanced
+
+== Fans manual 100,100 ==
+100,100
+fan_speed:   100,100
+fan1/fan2:   8000 / 8000 RPM
+
+== Fans automático 0,0 ==
+0,0
+fan_speed:   0,0
+fan1/fan2:   2054 / 2222 RPM
+
+== Restaurar 4 zonas ==
+ff0000,00ff00,0000ff,ffffff,100
+per_zone_mode: ff0000,00ff00,0000ff,ffffff,100
+
+== Observación del usuario (2026-12-11) ==
+- Fans: subieron a 8000/8000 RPM con 100,100 y volvieron solos con 0,0.
+- Brillo: 20 % claramente menos intenso que 100 %.
+- Perfil: performance y balanced se aceptan y se leen de vuelta; sin cambio perceptible en reposo (esperado).

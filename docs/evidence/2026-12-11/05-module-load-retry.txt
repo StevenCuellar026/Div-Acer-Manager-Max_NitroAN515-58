@@ -1,0 +1,93 @@
+== Fecha ==
+vie 11 dic 2026 14:18:26 -05
+== .ko antes ==
+-rw-rw-r-- 1 eveengc eveengc 874096 dic 11 14:10 driver/src/linuwu_sense.ko
+sig_id antes: ''
+
+== FIRMA (clave MOK ya inscrita) ==
+== DAMX — firma MOK del módulo ==
+Kernel:    6.12.121+deb13-amd64
+Módulo:    /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.ko
+sign-file: /usr/src/linux-headers-6.12.121+deb13-amd64/scripts/sign-file
+Clave:     /var/lib/damx/secureboot/MOK.priv / /var/lib/damx/secureboot/MOK.der
+
+Usando la clave MOK existente.
+
+Firmando el módulo...
+OK: firma aplicada (PKCS#7, sha256)
+Firmante: DAMX-AN515-58 Module Signing
+Huella SHA-256: 23:E9:2F:6A:C0:33:32:2E:95:E1:7B:32:CD:8A:9D:D8:F8:B1:97:84:E4:A7:F4:C0:E2:84:AE:95:6D:DB:CF:91
+
+La clave YA está inscrita en MOK (SHA-1: 78:74:82:e4:10:d1:fc:83:63:2c:0b:53:9e:90:b2:1e:5b:b1:f8:b9).
+El módulo se puede cargar con Secure Boot activo.
+
+sig_id después: 'PKCS#7'
+signer: 'DAMX-AN515-58 Module Signing'
+marker: 1
+
+== liberar acer_wmi si sigue cargado ==
+rmmod: ERROR: Module acer_wmi is not currently loaded
+
+== insmod ==
+
+== lsmod ==
+linuwu_sense           73728  0
+sparse_keymap          12288  1 linuwu_sense
+platform_profile       12288  1 linuwu_sense
+rfkill                 40960  10 linuwu_sense,iwlmvm,bluetooth,cfg80211
+video                  81920  5 linuwu_sense,nvidia_wmi_ec_backlight,xe,i915,nvidia_modeset
+wmi                    28672  4 linuwu_sense,video,nvidia_wmi_ec_backlight,wmi_bmof
+
+== dmesg ==
+[  601.863640]  ? __pfx_drm_version+0x10/0x10 [drm]
+[  601.863659]  ? drm_ioctl_kernel+0xad/0x100 [drm]
+[  601.863679]  ? __check_object_size+0x50/0x210
+[  601.863681]  ? drm_ioctl+0x2a1/0x4f0 [drm]
+[  601.863699]  ? __pfx_drm_version+0x10/0x10 [drm]
+[  601.863718]  ? arch_exit_to_user_mode_prepare.isra.0+0x16/0xa0
+[  601.863719]  ? syscall_exit_to_user_mode+0x37/0x1b0
+[  601.863721]  ? do_syscall_64+0x93/0x1b0
+[  601.863722]  ? do_filp_open+0xc4/0x170
+[  601.863725]  ? do_sys_openat2+0x9c/0xe0
+[  601.863726]  ? arch_exit_to_user_mode_prepare.isra.0+0x16/0xa0
+[  601.863727]  ? syscall_exit_to_user_mode+0x37/0x1b0
+[  601.863728]  ? do_syscall_64+0x93/0x1b0
+[  601.863729]  ? do_user_addr_fault+0x367/0x650
+[  601.863731]  ? arch_exit_to_user_mode_prepare.isra.0+0x16/0xa0
+[  601.863732]  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[  601.863734] RIP: 0033:0x7f83a0aa65ae
+[  601.863755] Code: 08 0f 85 f5 4b ff ff 49 89 fb 48 89 f0 48 89 d7 48 89 ce 4c 89 c2 4d 89 ca 4c 8b 44 24 08 4c 8b 4c 24 10 4c 89 5c 24 08 0f 05 <c3> 66 2e 0f 1f 84 00 00 00 00 00 0f 1f 80 00 00 00 00 48 83 ec 08
+[  601.863756] RSP: 002b:00007ffccf2a0088 EFLAGS: 00000246 ORIG_RAX: 0000000000000003
+[  601.863757] RAX: ffffffffffffffda RBX: 00007f83a1d31340 RCX: 00007f83a0aa65ae
+[  601.863758] RDX: 0000000000000000 RSI: 0000000000000000 RDI: 000000000000001a
+[  601.863759] RBP: 00007ffccf2a0310 R08: 0000000000000000 R09: 0000000000000000
+[  601.863759] R10: 0000000000000000 R11: 0000000000000246 R12: 0000000000000000
+[  601.863760] R13: 00007f8384132eb0 R14: 00007f838412df40 R15: 00000000fffffff9
+[  601.863762]  </TASK>
+[  601.863762] ---[ end trace 0000000000000000 ]---
+[  773.673526] linuwu_sense: Initializing Div-Linuwu-Sense - Version 25.701
+[  773.673533] linuwu_sense: Detected model type: Nitro AN515-58
+[  773.673578] linuwu_sense: Function bitmap for Communication Button: 0x801
+[  773.684583] input: Acer WMI hotkeys as /devices/virtual/input/input30
+[  773.703282] linuwu_sense: Setting up platform profile for gaming laptop
+[  773.709911] linuwu_sense: Supported thermal profiles bitmap: 0x33
+[  773.709915] linuwu_sense: Detecting thermal profiles: 
+[  773.709916] linuwu_sense:  - Quiet profile supported
+[  773.709918] linuwu_sense:  - Balanced profile supported
+[  773.709919] linuwu_sense:  - Balanced Performance profile supported
+[  773.709920] linuwu_sense:  - Performance profile supported
+[  773.709921] linuwu_sense: Max performance profile: 5, Last non-turbo profile: 1
+[  773.709928] linuwu_sense: Platform profile registered successfully on attempt 1
+[  773.710142] linuwu_sense: KB state file not found!
+
+== sysfs nitro_sense ==
+backlight_timeout
+battery_calibration
+battery_limiter
+fan_speed
+usb_charging
+version
+== sysfs four_zoned_kb ==
+four_zone_mode
+per_zone_mode
+

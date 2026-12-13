@@ -1,0 +1,72 @@
+== Fecha ==
+vie 11 dic 2026 14:27:15 -05
+== Estado inicial ==
+per_zone_mode: ff0000,00ff00,0000ff,ffffff,100
+four_zone_mode: 0,0,100,0,0,0,0
+
+== M0 estático rojo ==
+escrito: 0,0,100,0,255,0,0
+leído:   0,0,100,0,255,0,0
+
+== M1 respiración azul ==
+escrito: 1,5,100,0,0,80,255
+leído:   1,5,100,0,0,80,255
+
+== M2 neón ==
+escrito: 2,5,100,0,0,0,0
+leído:   2,5,100,0,0,0,0
+
+== M3 onda (dir 1) ==
+escrito: 3,5,100,1,0,0,0
+leído:   3,5,100,1,0,0,0
+
+== M4 desplazamiento magenta ==
+escrito: 4,5,100,1,255,0,255
+leído:   4,5,100,1,255,0,255
+
+== M5 zoom cian ==
+escrito: 5,5,100,0,0,255,255
+leído:   5,5,100,0,0,255,255
+
+== M6 meteoro naranja ==
+escrito: 6,5,100,0,255,120,0
+leído:   6,5,100,0,255,120,0
+
+== M7 parpadeo amarillo ==
+escrito: 7,5,100,0,255,255,0
+leído:   7,5,100,0,255,255,0
+
+== Brillo: rojo al 20% ==
+== Brillo: rojo al 100% ==
+
+== Restaurar 4 zonas estáticas ==
+per_zone_mode: ff0000,00ff00,0000ff,ffffff,100
+
+== dmesg ==
+[  972.882348] Modules linked in: linuwu_sense(O) uinput sd_mod ccm nf_conntrack_netlink xt_nat xt_tcpudp veth xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set nft_chain_nat snd_seq_dummy nf_nat snd_hrtimer nf_conntrack snd_seq nf_defrag_ipv6 snd_seq_device nf_defrag_ipv4 xt_addrtype nft_compat nf_tables libcrc32c overlay rfcomm cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_drm(PO) nvidia_modeset(PO) nvidia(PO) nls_ascii nls_cp437 squashfs vfat fat loop snd_ctl_led snd_soc_skl_hda_dsp snd_soc_intel_sof_board_helpers snd_soc_intel_hda_dsp_common snd_sof_probes intel_uncore_frequency intel_uncore_frequency_common x86_pkg_temp_thermal snd_hda_codec_realtek snd_hda_codec_generic snd_hda_scodec_component snd_soc_dmic intel_powerclamp snd_sof_pci_intel_tgl coretemp snd_sof_pci_intel_cnl snd_sof_intel_hda_generic kvm_intel soundwire_intel soundwire_generic_allocation soundwire_cadence kvm snd_sof_intel_hda_common snd_soc_hdac_hda snd_sof_intel_hda_mlink snd_sof_intel_hda snd_sof_pci
+[  972.882444] Hardware name: Acer Nitro AN515-58/Jimny_ADH, BIOS V2.21 06/09/2026
+[  972.882607] Modules linked in: linuwu_sense(O) uinput sd_mod ccm nf_conntrack_netlink xt_nat xt_tcpudp veth xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set nft_chain_nat snd_seq_dummy nf_nat snd_hrtimer nf_conntrack snd_seq nf_defrag_ipv6 snd_seq_device nf_defrag_ipv4 xt_addrtype nft_compat nf_tables libcrc32c overlay rfcomm cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_drm(PO) nvidia_modeset(PO) nvidia(PO) nls_ascii nls_cp437 squashfs vfat fat loop snd_ctl_led snd_soc_skl_hda_dsp snd_soc_intel_sof_board_helpers snd_soc_intel_hda_dsp_common snd_sof_probes intel_uncore_frequency intel_uncore_frequency_common x86_pkg_temp_thermal snd_hda_codec_realtek snd_hda_codec_generic snd_hda_scodec_component snd_soc_dmic intel_powerclamp snd_sof_pci_intel_tgl coretemp snd_sof_pci_intel_cnl snd_sof_intel_hda_generic kvm_intel soundwire_intel soundwire_generic_allocation soundwire_cadence kvm snd_sof_intel_hda_common snd_soc_hdac_hda snd_sof_intel_hda_mlink snd_sof_intel_hda snd_sof_pci
+[  972.882686] Hardware name: Acer Nitro AN515-58/Jimny_ADH, BIOS V2.21 06/09/2026
+[  972.922482] Modules linked in: linuwu_sense(O) uinput sd_mod ccm nf_conntrack_netlink xt_nat xt_tcpudp veth xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set nft_chain_nat snd_seq_dummy nf_nat snd_hrtimer nf_conntrack snd_seq nf_defrag_ipv6 snd_seq_device nf_defrag_ipv4 xt_addrtype nft_compat nf_tables libcrc32c overlay rfcomm cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_drm(PO) nvidia_modeset(PO) nvidia(PO) nls_ascii nls_cp437 squashfs vfat fat loop snd_ctl_led snd_soc_skl_hda_dsp snd_soc_intel_sof_board_helpers snd_soc_intel_hda_dsp_common snd_sof_probes intel_uncore_frequency intel_uncore_frequency_common x86_pkg_temp_thermal snd_hda_codec_realtek snd_hda_codec_generic snd_hda_scodec_component snd_soc_dmic intel_powerclamp snd_sof_pci_intel_tgl coretemp snd_sof_pci_intel_cnl snd_sof_intel_hda_generic kvm_intel soundwire_intel soundwire_generic_allocation soundwire_cadence kvm snd_sof_intel_hda_common snd_soc_hdac_hda snd_sof_intel_hda_mlink snd_sof_intel_hda snd_sof_pci
+[  972.922615] Hardware name: Acer Nitro AN515-58/Jimny_ADH, BIOS V2.21 06/09/2026
+[  972.941577] Modules linked in: linuwu_sense(O) uinput sd_mod ccm nf_conntrack_netlink xt_nat xt_tcpudp veth xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set nft_chain_nat snd_seq_dummy nf_nat snd_hrtimer nf_conntrack snd_seq nf_defrag_ipv6 snd_seq_device nf_defrag_ipv4 xt_addrtype nft_compat nf_tables libcrc32c overlay rfcomm cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_drm(PO) nvidia_modeset(PO) nvidia(PO) nls_ascii nls_cp437 squashfs vfat fat loop snd_ctl_led snd_soc_skl_hda_dsp snd_soc_intel_sof_board_helpers snd_soc_intel_hda_dsp_common snd_sof_probes intel_uncore_frequency intel_uncore_frequency_common x86_pkg_temp_thermal snd_hda_codec_realtek snd_hda_codec_generic snd_hda_scodec_component snd_soc_dmic intel_powerclamp snd_sof_pci_intel_tgl coretemp snd_sof_pci_intel_cnl snd_sof_intel_hda_generic kvm_intel soundwire_intel soundwire_generic_allocation soundwire_cadence kvm snd_sof_intel_hda_common snd_soc_hdac_hda snd_sof_intel_hda_mlink snd_sof_intel_hda snd_sof_pci
+[  972.941669] Hardware name: Acer Nitro AN515-58/Jimny_ADH, BIOS V2.21 06/09/2026
+[  972.948122] Modules linked in: linuwu_sense(O) uinput sd_mod ccm nf_conntrack_netlink xt_nat xt_tcpudp veth xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set nft_chain_nat snd_seq_dummy nf_nat snd_hrtimer nf_conntrack snd_seq nf_defrag_ipv6 snd_seq_device nf_defrag_ipv4 xt_addrtype nft_compat nf_tables libcrc32c overlay rfcomm cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_drm(PO) nvidia_modeset(PO) nvidia(PO) nls_ascii nls_cp437 squashfs vfat fat loop snd_ctl_led snd_soc_skl_hda_dsp snd_soc_intel_sof_board_helpers snd_soc_intel_hda_dsp_common snd_sof_probes intel_uncore_frequency intel_uncore_frequency_common x86_pkg_temp_thermal snd_hda_codec_realtek snd_hda_codec_generic snd_hda_scodec_component snd_soc_dmic intel_powerclamp snd_sof_pci_intel_tgl coretemp snd_sof_pci_intel_cnl snd_sof_intel_hda_generic kvm_intel soundwire_intel soundwire_generic_allocation soundwire_cadence kvm snd_sof_intel_hda_common snd_soc_hdac_hda snd_sof_intel_hda_mlink snd_sof_intel_hda snd_sof_pci
+[  972.948226] Hardware name: Acer Nitro AN515-58/Jimny_ADH, BIOS V2.21 06/09/2026
+[  972.948969] Modules linked in: linuwu_sense(O) uinput sd_mod ccm nf_conntrack_netlink xt_nat xt_tcpudp veth xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set nft_chain_nat snd_seq_dummy nf_nat snd_hrtimer nf_conntrack snd_seq nf_defrag_ipv6 snd_seq_device nf_defrag_ipv4 xt_addrtype nft_compat nf_tables libcrc32c overlay rfcomm cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_drm(PO) nvidia_modeset(PO) nvidia(PO) nls_ascii nls_cp437 squashfs vfat fat loop snd_ctl_led snd_soc_skl_hda_dsp snd_soc_intel_sof_board_helpers snd_soc_intel_hda_dsp_common snd_sof_probes intel_uncore_frequency intel_uncore_frequency_common x86_pkg_temp_thermal snd_hda_codec_realtek snd_hda_codec_generic snd_hda_scodec_component snd_soc_dmic intel_powerclamp snd_sof_pci_intel_tgl coretemp snd_sof_pci_intel_cnl snd_sof_intel_hda_generic kvm_intel soundwire_intel soundwire_generic_allocation soundwire_cadence kvm snd_sof_intel_hda_common snd_soc_hdac_hda snd_sof_intel_hda_mlink snd_sof_intel_hda snd_sof_pci
+[  972.949127] Hardware name: Acer Nitro AN515-58/Jimny_ADH, BIOS V2.21 06/09/2026
+[  973.012754] Modules linked in: linuwu_sense(O) uinput sd_mod ccm nf_conntrack_netlink xt_nat xt_tcpudp veth xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set nft_chain_nat snd_seq_dummy nf_nat snd_hrtimer nf_conntrack snd_seq nf_defrag_ipv6 snd_seq_device nf_defrag_ipv4 xt_addrtype nft_compat nf_tables libcrc32c overlay rfcomm cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_drm(PO) nvidia_modeset(PO) nvidia(PO) nls_ascii nls_cp437 squashfs vfat fat loop snd_ctl_led snd_soc_skl_hda_dsp snd_soc_intel_sof_board_helpers snd_soc_intel_hda_dsp_common snd_sof_probes intel_uncore_frequency intel_uncore_frequency_common x86_pkg_temp_thermal snd_hda_codec_realtek snd_hda_codec_generic snd_hda_scodec_component snd_soc_dmic intel_powerclamp snd_sof_pci_intel_tgl coretemp snd_sof_pci_intel_cnl snd_sof_intel_hda_generic kvm_intel soundwire_intel soundwire_generic_allocation soundwire_cadence kvm snd_sof_intel_hda_common snd_soc_hdac_hda snd_sof_intel_hda_mlink snd_sof_intel_hda snd_sof_pci
+[  973.012892] Hardware name: Acer Nitro AN515-58/Jimny_ADH, BIOS V2.21 06/09/2026
+[  973.031078] Modules linked in: linuwu_sense(O) uinput sd_mod ccm nf_conntrack_netlink xt_nat xt_tcpudp veth xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set nft_chain_nat snd_seq_dummy nf_nat snd_hrtimer nf_conntrack snd_seq nf_defrag_ipv6 snd_seq_device nf_defrag_ipv4 xt_addrtype nft_compat nf_tables libcrc32c overlay rfcomm cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_drm(PO) nvidia_modeset(PO) nvidia(PO) nls_ascii nls_cp437 squashfs vfat fat loop snd_ctl_led snd_soc_skl_hda_dsp snd_soc_intel_sof_board_helpers snd_soc_intel_hda_dsp_common snd_sof_probes intel_uncore_frequency intel_uncore_frequency_common x86_pkg_temp_thermal snd_hda_codec_realtek snd_hda_codec_generic snd_hda_scodec_component snd_soc_dmic intel_powerclamp snd_sof_pci_intel_tgl coretemp snd_sof_pci_intel_cnl snd_sof_intel_hda_generic kvm_intel soundwire_intel soundwire_generic_allocation soundwire_cadence kvm snd_sof_intel_hda_common snd_soc_hdac_hda snd_sof_intel_hda_mlink snd_sof_intel_hda snd_sof_pci
+[  973.031169] Hardware name: Acer Nitro AN515-58/Jimny_ADH, BIOS V2.21 06/09/2026
+[  973.036246] Modules linked in: linuwu_sense(O) uinput sd_mod ccm nf_conntrack_netlink xt_nat xt_tcpudp veth xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set nft_chain_nat snd_seq_dummy nf_nat snd_hrtimer nf_conntrack snd_seq nf_defrag_ipv6 snd_seq_device nf_defrag_ipv4 xt_addrtype nft_compat nf_tables libcrc32c overlay rfcomm cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_drm(PO) nvidia_modeset(PO) nvidia(PO) nls_ascii nls_cp437 squashfs vfat fat loop snd_ctl_led snd_soc_skl_hda_dsp snd_soc_intel_sof_board_helpers snd_soc_intel_hda_dsp_common snd_sof_probes intel_uncore_frequency intel_uncore_frequency_common x86_pkg_temp_thermal snd_hda_codec_realtek snd_hda_codec_generic snd_hda_scodec_component snd_soc_dmic intel_powerclamp snd_sof_pci_intel_tgl coretemp snd_sof_pci_intel_cnl snd_sof_intel_hda_generic kvm_intel soundwire_intel soundwire_generic_allocation soundwire_cadence kvm snd_sof_intel_hda_common snd_soc_hdac_hda snd_sof_intel_hda_mlink snd_sof_intel_hda snd_sof_pci
+[  973.036337] Hardware name: Acer Nitro AN515-58/Jimny_ADH, BIOS V2.21 06/09/2026
+[  973.036511] Modules linked in: linuwu_sense(O) uinput sd_mod ccm nf_conntrack_netlink xt_nat xt_tcpudp veth xt_conntrack xt_MASQUERADE bridge stp llc xfrm_user xfrm_algo xt_set ip_set nft_chain_nat snd_seq_dummy nf_nat snd_hrtimer nf_conntrack snd_seq nf_defrag_ipv6 snd_seq_device nf_defrag_ipv4 xt_addrtype nft_compat nf_tables libcrc32c overlay rfcomm cmac algif_hash algif_skcipher af_alg bnep binfmt_misc nvidia_drm(PO) nvidia_modeset(PO) nvidia(PO) nls_ascii nls_cp437 squashfs vfat fat loop snd_ctl_led snd_soc_skl_hda_dsp snd_soc_intel_sof_board_helpers snd_soc_intel_hda_dsp_common snd_sof_probes intel_uncore_frequency intel_uncore_frequency_common x86_pkg_temp_thermal snd_hda_codec_realtek snd_hda_codec_generic snd_hda_scodec_component snd_soc_dmic intel_powerclamp snd_sof_pci_intel_tgl coretemp snd_sof_pci_intel_cnl snd_sof_intel_hda_generic kvm_intel soundwire_intel soundwire_generic_allocation soundwire_cadence kvm snd_sof_intel_hda_common snd_soc_hdac_hda snd_sof_intel_hda_mlink snd_sof_intel_hda snd_sof_pci
+[  973.036577] Hardware name: Acer Nitro AN515-58/Jimny_ADH, BIOS V2.21 06/09/2026
+
+== Observación del usuario (2026-12-11) ==
+- M0 (estático) y M7 (parpadeo) fallaron: el teclado se apagó.
+- M1-M6 funcionaron: respiración, neón, onda, desplazamiento, zoom y meteoro.
+- Brillo 20 % percibido claramente menos intenso que 100 % (medición definitiva en 10-fans-profiles-brightness.txt).
+- Al final quedaron las 4 zonas estáticas.
+- Vídeo: 07-rgb-dynamic.mp4 (720p, 4.2 MB; original de 114 MB en revision/).
