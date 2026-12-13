@@ -1,10 +1,12 @@
 [Unit]
-Description=Unload linuwu_sense at shutdown
+Description=Linuwu-Sense Acer WMI driver
+After=systemd-modules-load.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=true
-ExecStop=/sbin/rmmod linuwu_sense 
+ExecStart=/sbin/modprobe linuwu_sense
+ExecStop=/sbin/rmmod linuwu_sense
 
 [Install]
 WantedBy=multi-user.target
