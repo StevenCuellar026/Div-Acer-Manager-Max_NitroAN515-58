@@ -2,10 +2,10 @@
 
 # DAMX Installer Script
 # This script installs, uninstalls, or updates the DAMX Suite for Acer laptops on Linux
-# Components: Linuwu-Sense (drivers), DAMX-Daemon, and DAMX-GUI
+# Components: Linuwu-Sense (drivers), DAMM-Daemon, and DAMX-GUI
 
 # Constants
-SCRIPT_VERSION="0.9.0"
+SCRIPT_VERSION="0.9.1"
 INSTALL_DIR="/opt/damx"
 BIN_DIR="/usr/local/bin"
 SYSTEMD_DIR="/etc/systemd/system"
@@ -16,6 +16,8 @@ MODULE_SIGNING_DIR="/var/lib/damx/secureboot"
 MODULE_SIGNING_KEY="${MODULE_SIGNING_DIR}/DAMX-MOK.priv"
 MODULE_SIGNING_CERT="${MODULE_SIGNING_DIR}/DAMX-MOK.der"
 MODULE_SIGNING_REQUIRED=false
+ASSUME_YES=false
+DRIVER_DIR=""
 
 # Legacy paths for cleanup (uppercase naming convention)
 LEGACY_INSTALL_DIR="/opt/DAMX"
@@ -30,8 +32,30 @@ NC='\033[0m' # No Color
 
 # Function to pause script execution
 pause() {
+  if [ "$ASSUME_YES" = true ] || [ ! -t 0 ]; then
+    return 0
+  fi
   echo -e "${BLUE}Press any key to continue...${NC}"
   read -n 1 -s -r
+}
+
+# Locate the driver sources: this fork vendors them under driver/, while
+# upstream packages use Linuwu-Sense/.
+resolve_driver_dir() {
+  if [ -f "driver/Makefile" ]; then
+    DRIVER_DIR="driver"
+  elif [ -f "Linuwu-Sense/Makefile" ]; then
+    DRIVER_DIR="Linuwu-Sense"
+  else
+    DRIVER_DIR=""
+  fi
+}
+
+# Stop a daemon that was started by hand (outside systemd) so the service can
+# bind the socket and the module can be replaced.
+stop_manual_daemon() {
+  pkill -f 'DAMX-Daemon[.]py' 2>/dev/null || true
+  rm -f /var/run/DAMX.sock /var/run/DAMX-Daemon.pid
 }
 
 # Function to check and elevate privileges
@@ -125,7 +149,11 @@ cleanup_legacy_installation() {
 
 # Function to perform comprehensive cleanup for uninstall/reinstall
 comprehensive_cleanup() {
+  local keep_config=${1:-false}
   echo -e "${YELLOW}Performing comprehensive cleanup...${NC}"
+
+  # Stop any daemon started by hand as well as the systemd service
+  stop_manual_daemon
 
   # Stop and disable current daemon service
   if systemctl is-active --quiet ${DAEMON_SERVICE_NAME} 2>/dev/null; then
@@ -157,18 +185,22 @@ comprehensive_cleanup() {
   rm -f ${DESKTOP_FILE_DIR}/damx.desktop
   rm -f ${ICON_DIR}/damx.png
 
-  # Uninstall drivers if Linuwu-Sense folder exists
-  if [ -d "Linuwu-Sense" ]; then
-    echo "Uninstalling drivers..."
-    cd Linuwu-Sense
-    if [ -f "Makefile" ]; then
-      make uninstall 2>/dev/null || true
-    fi
-    cd ..
+  # Uninstall drivers from whichever layout this checkout uses
+  resolve_driver_dir
+  if [ -n "$DRIVER_DIR" ]; then
+    echo "Uninstalling drivers from ${DRIVER_DIR}..."
+    ( cd "$DRIVER_DIR" && make uninstall 2>/dev/null || true )
   fi
 
   # Remove nitro key configuration
   rm -rf /etc/damx
+
+  # Remove runtime state; keep the daemon config on upgrades
+  rm -f /var/run/DAMX.sock /var/run/DAMX-Daemon.pid
+  if [ "$keep_config" != true ]; then
+    rm -rf /etc/DAMX_Daemon
+    rm -f /etc/four_zone_kb_state
+  fi
 
   # Final systemd daemon reload
   systemctl daemon-reload
@@ -303,6 +335,59 @@ install_secure_boot_deps() {
   fi
 }
 
+cert_fingerprint() {
+  local fingerprint
+  fingerprint=$(openssl x509 -inform DER -in "$1" -noout -fingerprint -sha1 2>/dev/null |
+    sed 's/^.*=//' | tr -d ':' | tr 'A-F' 'a-f')
+  if [ -z "$fingerprint" ]; then
+    fingerprint=$(openssl x509 -inform PEM -in "$1" -noout -fingerprint -sha1 2>/dev/null |
+      sed 's/^.*=//' | tr -d ':' | tr 'A-F' 'a-f')
+  fi
+  printf '%s' "$fingerprint"
+}
+
+# Check enrollment by comparing the real SHA-1 fingerprint. Parsing
+# "mokutil --test-key" text alone is not reliable: it can report success for a
+# key that is not enrolled, which is why the signing helper does the same check.
+mok_key_enrolled() {
+  local cert=$1 fingerprint enrolled
+  fingerprint=$(cert_fingerprint "$cert")
+  [ -n "$fingerprint" ] || return 2
+
+  enrolled=$(LC_ALL=C mokutil --list-enrolled 2>/dev/null |
+    grep -i "SHA1 Fingerprint" | tr -d ':' | tr 'A-F' 'a-f')
+  if [ -n "$enrolled" ]; then
+    printf '%s\n' "$enrolled" | grep -q "$fingerprint"
+    return $?
+  fi
+
+  LC_ALL=C mokutil --test-key "$cert" 2>&1 | grep -q "is already enrolled"
+}
+
+# Use an existing enrolled key when possible. This fork's signing helper stores
+# the key as MOK.priv/MOK.der, while the upstream installer expects DAMX-MOK.*.
+select_module_signing_key() {
+  local base
+
+  for base in "${MODULE_SIGNING_DIR}/DAMX-MOK" "${MODULE_SIGNING_DIR}/MOK"; do
+    if [ -s "${base}.priv" ] && [ -s "${base}.der" ] && mok_key_enrolled "${base}.der"; then
+      MODULE_SIGNING_KEY="${base}.priv"
+      MODULE_SIGNING_CERT="${base}.der"
+      return 0
+    fi
+  done
+
+  for base in "${MODULE_SIGNING_DIR}/DAMX-MOK" "${MODULE_SIGNING_DIR}/MOK"; do
+    if [ -s "${base}.priv" ] && [ -s "${base}.der" ]; then
+      MODULE_SIGNING_KEY="${base}.priv"
+      MODULE_SIGNING_CERT="${base}.der"
+      return 0
+    fi
+  done
+
+  return 1
+}
+
 prepare_secure_boot_signing() {
   local key_check_output
 
@@ -321,7 +406,7 @@ prepare_secure_boot_signing() {
 
   install -d -m 700 "$MODULE_SIGNING_DIR" || return 1
 
-  if [ ! -s "$MODULE_SIGNING_KEY" ] || [ ! -s "$MODULE_SIGNING_CERT" ]; then
+  if ! select_module_signing_key; then
     echo -e "${YELLOW}Generating a DAMX Machine Owner Key...${NC}"
     (
       umask 077
@@ -340,42 +425,37 @@ prepare_secure_boot_signing() {
     chmod 644 "$MODULE_SIGNING_CERT"
   fi
 
+  if mok_key_enrolled "$MODULE_SIGNING_CERT"; then
+    echo -e "${GREEN}Using enrolled signing key: $(basename "$MODULE_SIGNING_CERT")${NC}"
+    return 0
+  fi
+
+  # Not enrolled: inspect the request state before scheduling a new enrollment.
   key_check_output=$(LC_ALL=C mokutil --test-key "$MODULE_SIGNING_CERT" 2>&1 || true)
   case "$key_check_output" in
-    *"is already enrolled"*|*"is already in db"*|*"built-in trusted keyring"*)
-      echo -e "${GREEN}DAMX module-signing key is enrolled.${NC}"
-      return 0
-      ;;
     *"already in the enrollment request"*)
-      echo -e "${YELLOW}DAMX MOK enrollment is already pending.${NC}"
+      echo -e "${YELLOW}MOK enrollment is already pending.${NC}"
       echo -e "${YELLOW}Reboot, complete enrollment in MOK Manager, then run this installer again.${NC}"
       return 2
       ;;
     *"blocked"*)
-      echo -e "${RED}Error: The DAMX module-signing key is blocked by Secure Boot policy.${NC}"
-      return 1
-      ;;
-    *"is not enrolled"*)
-      ;;
-    *)
-      echo -e "${RED}Error: Could not determine whether the DAMX signing key is enrolled.${NC}"
-      echo "$key_check_output"
+      echo -e "${RED}Error: The module-signing key is blocked by Secure Boot policy.${NC}"
       return 1
       ;;
   esac
 
   if [ ! -t 0 ]; then
     echo -e "${RED}Error: MOK enrollment requires an interactive terminal.${NC}"
-    echo "Run setup.sh directly from a terminal, then reboot and enroll the DAMX key."
+    echo "Run the installer directly from a terminal, then reboot and enroll the key."
     return 1
   fi
 
-  echo -e "${YELLOW}The DAMX signing key must be enrolled before the driver can load.${NC}"
+  echo -e "${YELLOW}The signing key must be enrolled before the driver can load.${NC}"
   echo "You will be asked for a one-time password. After rebooting, choose:"
   echo "  Enroll MOK -> Continue -> Yes"
   echo "Then enter the same password and reboot once more."
   if ! mokutil --import "$MODULE_SIGNING_CERT"; then
-    echo -e "${RED}Error: Failed to schedule DAMX MOK enrollment.${NC}"
+    echo -e "${RED}Error: Failed to schedule MOK enrollment.${NC}"
     return 1
   fi
 
@@ -440,14 +520,15 @@ install_drivers() {
 
   echo -e "${YELLOW}Installing Linuwu-Sense drivers...${NC}"
 
-  if [ ! -d "Linuwu-Sense" ]; then
-    echo -e "${RED}Error: Linuwu-Sense directory not found!${NC}"
-    echo "Please make sure the script is run from the same directory containing Linuwu-Sense folder."
+  resolve_driver_dir
+  if [ -z "$DRIVER_DIR" ]; then
+    echo -e "${RED}Error: driver sources not found (expected driver/ or Linuwu-Sense/).${NC}"
     pause
     return 1
   fi
+  echo -e "${BLUE}Using driver sources: ${DRIVER_DIR}/${NC}"
 
-  cd Linuwu-Sense || return 1
+  cd "$DRIVER_DIR" || return 1
 
   # Install required build dependencies
   if ! command -v make &> /dev/null; then
@@ -494,11 +575,22 @@ install_drivers() {
     return 1
   fi
 
+  # Make sure the installed module is the one that ends up loaded. If it cannot
+  # be unloaded (in use), the install still succeeds and the new module loads on
+  # reboot.
+  stop_manual_daemon
+  /sbin/rmmod linuwu_sense 2>/dev/null || true
+
   if ! make install "${build_args[@]}"; then
     echo -e "${RED}Error: Failed to install Linuwu-Sense drivers${NC}"
     cd .. || return 1
     pause
     return 1
+  fi
+
+  # The build ran as root; give the artifacts back to the invoking user.
+  if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+    chown -R "${SUDO_USER}:${SUDO_USER}" . 2>/dev/null || true
   fi
 
   echo -e "${GREEN}Linuwu-Sense drivers installed successfully!${NC}"
@@ -507,31 +599,67 @@ install_drivers() {
 }
 
 install_daemon() {
+  local daemon_exec
+  local attempt
+  local daemon_dir=""
+  local candidate
+
   echo -e "${YELLOW}Installing DAMX-Daemon...${NC}"
 
-  if [ ! -d "DAMX-Daemon" ]; then
-    echo -e "${RED}Error: DAMX-Daemon directory not found!${NC}"
-    echo "Please make sure the script is run from the same directory containing DAMX-Daemon folder."
+  # This fork keeps the daemon in DAMM-Daemon/ (Div Acer Manager Max); older
+  # trees use DAMX-Daemon/. Accept both.
+  for candidate in DAMM-Daemon DAMX-Daemon; do
+    if [ -d "$candidate" ]; then
+      daemon_dir="$candidate"
+      break
+    fi
+  done
+  if [ -z "$daemon_dir" ]; then
+    echo -e "${RED}Error: daemon directory not found (expected DAMM-Daemon/ or DAMX-Daemon/).${NC}"
     pause
     return 1
   fi
+  echo -e "${BLUE}Using daemon sources: ${daemon_dir}/${NC}"
 
-  # Create installation directory
+  # Create installation directory and stop anything holding the socket
   mkdir -p ${INSTALL_DIR}/daemon
+  stop_manual_daemon
 
-  # Copy daemon binary
-  cp -f DAMX-Daemon/DAMX-Daemon ${INSTALL_DIR}/daemon/
-  chmod +x ${INSTALL_DIR}/daemon/DAMX-Daemon
+  if [ -x "${daemon_dir}/DAMX-Daemon" ]; then
+    # Packaged release: PyInstaller binary
+    cp -f "${daemon_dir}/DAMX-Daemon" ${INSTALL_DIR}/daemon/
+    chmod +x ${INSTALL_DIR}/daemon/DAMX-Daemon
+    daemon_exec="${INSTALL_DIR}/daemon/DAMX-Daemon"
+  else
+    # Source checkout: run the Python daemon and its local modules
+    if ! command -v python3 &> /dev/null; then
+      echo -e "${RED}Error: python3 is required to run DAMX-Daemon from source.${NC}"
+      return 1
+    fi
+    install -m 644 "${daemon_dir}"/*.py ${INSTALL_DIR}/daemon/
+    daemon_exec="/usr/bin/python3 ${INSTALL_DIR}/daemon/DAMX-Daemon.py"
+  fi
+
+  # Preserve an existing config on upgrades; create a default one otherwise
+  install -d -m 755 /etc/DAMX_Daemon
+  if [ ! -f /etc/DAMX_Daemon/config.ini ]; then
+    cat > /etc/DAMX_Daemon/config.ini << EOL
+[General]
+loglevel = INFO
+autodetectfeatures = True
+EOL
+  fi
 
   # Create systemd service file with improved configuration
   cat > ${SYSTEMD_DIR}/${DAEMON_SERVICE_NAME} << EOL
 [Unit]
 Description=DAMX Daemon for Acer laptops
-After=network.target
+After=network.target linuwu_sense.service
+Wants=linuwu_sense.service
 
 [Service]
 Type=simple
-ExecStart=${INSTALL_DIR}/daemon/DAMX-Daemon
+ExecStart=${daemon_exec}
 Restart=on-failure
 RestartSec=5
 User=root
@@ -547,45 +675,76 @@ EOL
   systemctl enable ${DAEMON_SERVICE_NAME}
   systemctl start ${DAEMON_SERVICE_NAME}
 
-  # Verify service is running
-  if systemctl is-active --quiet ${DAEMON_SERVICE_NAME}; then
-    echo -e "${GREEN}DAMX-Daemon installed and service started successfully!${NC}"
-    return 0
-  else
-    echo -e "${RED}Warning: DAMX-Daemon service may not have started correctly. Check with 'systemctl status ${DAEMON_SERVICE_NAME}'${NC}"
-    return 1
-  fi
+  # The daemon creates the socket a moment after starting
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    if systemctl is-active --quiet ${DAEMON_SERVICE_NAME} && [ -S /var/run/DAMX.sock ]; then
+      echo -e "${GREEN}DAMX-Daemon installed and service started successfully!${NC}"
+      return 0
+    fi
+    sleep 1
+  done
+
+  echo -e "${RED}Warning: DAMX-Daemon service may not have started correctly. Check with 'systemctl status ${DAEMON_SERVICE_NAME}'${NC}"
+  return 1
 }
 
 install_gui() {
+  local gui_source=""
+  local icon_source=""
+
   echo -e "${YELLOW}Installing DAMX-GUI...${NC}"
 
-  if [ ! -d "DAMX-GUI" ]; then
-    echo -e "${RED}Error: DAMX-GUI directory not found!${NC}"
-    echo "Please make sure the script is run from the same directory containing DAMX-GUI folder."
+  # Packaged release layout
+  if [ -d "DAMX-GUI" ] && [ -x "DAMX-GUI/DivAcerManagerMax" ]; then
+    gui_source="DAMX-GUI"
+    icon_source="DAMX-GUI/icon.png"
+    [ -f "$icon_source" ] || icon_source="DivAcerManagerMax/icon.png"
+  # Local source build (this fork)
+  elif [ -x "DivAcerManagerMax/bin/Release/net9.0/DivAcerManagerMax" ]; then
+    gui_source="DivAcerManagerMax/bin/Release/net9.0"
+    icon_source="DivAcerManagerMax/icon.png"
+  # Build on demand when the .NET SDK is available
+  elif command -v dotnet &> /dev/null && [ -f "DivAcerManagerMax/DivAcerManagerMax.csproj" ]; then
+    echo -e "${YELLOW}Building DAMX-GUI from source...${NC}"
+    if ! dotnet build DivAcerManagerMax/DivAcerManagerMax.csproj -c Release --nologo; then
+      echo -e "${RED}Error: Failed to build the GUI.${NC}"
+      pause
+      return 1
+    fi
+    if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+      chown -R "${SUDO_USER}:${SUDO_USER}" DivAcerManagerMax/bin DivAcerManagerMax/obj 2>/dev/null || true
+    fi
+    gui_source="DivAcerManagerMax/bin/Release/net9.0"
+    icon_source="DivAcerManagerMax/icon.png"
+  else
+    echo -e "${RED}Error: DAMX GUI not found.${NC}"
+    echo "Expected a packaged DAMX-GUI/ folder or DivAcerManagerMax/bin/Release/net9.0/."
+    echo "Install the .NET 9 SDK and build the GUI first, or use a release package."
     pause
     return 1
   fi
 
-  # Create installation directory
+  # Create installation directory and replace previous files
+  rm -rf ${INSTALL_DIR}/gui
   mkdir -p ${INSTALL_DIR}/gui
-
-  # Copy GUI files
-  cp -rf DAMX-GUI/* ${INSTALL_DIR}/gui/
+  cp -a "${gui_source}/." ${INSTALL_DIR}/gui/
   chmod +x ${INSTALL_DIR}/gui/DivAcerManagerMax
 
   # Create icon directory if it doesn't exist
   mkdir -p ${ICON_DIR}
 
   # Copy icon
-  cp -f DAMX-GUI/icon.png ${ICON_DIR}/damx.png
+  if [ -f "$icon_source" ]; then
+    cp -f "$icon_source" ${ICON_DIR}/damx.png
+  fi
 
-  # Create desktop entry
+  # Create desktop entry (launch through the wrapper so a user-local .NET
+  # runtime in ~/.dotnet is found even from the application menu)
   cat > ${DESKTOP_FILE_DIR}/damx.desktop << EOL
 [Desktop Entry]
 Name=DAMX
 Comment=Div Acer Manager Max
-Exec=${INSTALL_DIR}/gui/DivAcerManagerMax
+Exec=${BIN_DIR}/DAMX
 Icon=damx
 Terminal=false
 Type=Application
@@ -593,10 +752,14 @@ Categories=Utility;System;
 Keywords=acer;laptop;system;
 EOL
 
-  # Create command shortcut
+  # Create command shortcut and runtime wrapper
   cat > ${BIN_DIR}/DAMX << EOL
 #!/bin/bash
-${INSTALL_DIR}/gui/DivAcerManagerMax "\$@"
+if [ -z "\${DOTNET_ROOT:-}" ] && [ -x "\$HOME/.dotnet/dotnet" ]; then
+  export DOTNET_ROOT="\$HOME/.dotnet"
+  export PATH="\$DOTNET_ROOT:\$PATH"
+fi
+exec ${INSTALL_DIR}/gui/DivAcerManagerMax "\$@"
 EOL
   chmod +x ${BIN_DIR}/DAMX
 
@@ -606,6 +769,12 @@ EOL
 
 configure_nitro_button() {
   echo -e "${YELLOW}Configuring Nitro/PredatorSense Button Hardware Code...${NC}"
+
+  # Non-interactive installs must not block waiting for a key press.
+  if [ "$ASSUME_YES" = true ] || [ ! -t 0 ]; then
+    echo -e "${BLUE}Skipping Nitro button setup in non-interactive mode.${NC}"
+    return 0
+  fi
 
   # Ask user if they want to setup the key with 10 second timeout.
   # Default to No so installs/updates do not silently add a keyboard hook service.
@@ -790,7 +959,7 @@ perform_install() {
   # If this is an update/reinstall, perform cleanup first
   if [ "$is_update" = true ]; then
     echo -e "${BLUE}Performing cleanup before installation...${NC}"
-    comprehensive_cleanup
+    comprehensive_cleanup true
     echo ""
   else
     # For fresh installs, still check for legacy installations
@@ -843,7 +1012,7 @@ perform_install() {
 
 uninstall() {
   echo -e "${YELLOW}Uninstalling DAMX Suite...${NC}"
-  comprehensive_cleanup
+  comprehensive_cleanup false
   echo -e "${GREEN}DAMX Suite uninstalled successfully!${NC}"
   pause
   return 0
@@ -943,9 +1112,73 @@ main_menu() {
   done
 }
 
+usage() {
+  cat << EOF
+DAMX Suite Installer v${SCRIPT_VERSION}
+
+Usage: sudo ./scripts/local-setup.sh [option]
+
+  --install             Install driver, daemon and GUI
+  --install-no-drivers  Install daemon and GUI only (keep the loaded module)
+  --update              Reinstall/update, preserving the daemon config
+  --uninstall           Uninstall DAMX and restore acer_wmi
+  --status              Show the daemon service status
+  --yes, -y             Do not pause or prompt
+  --help, -h            Show this help
+
+Without options the interactive menu is shown.
+EOF
+}
+
+AUTO_ACTION=""
+for arg in "$@"; do
+  case "$arg" in
+    --install) AUTO_ACTION="install" ;;
+    --install-no-drivers) AUTO_ACTION="install-no-drivers" ;;
+    --update) AUTO_ACTION="update" ;;
+    --uninstall) AUTO_ACTION="uninstall" ;;
+    --status) AUTO_ACTION="status" ;;
+    --yes|-y) ASSUME_YES=true ;;
+    --help|-h) usage; exit 0 ;;
+    *) echo -e "${RED}Opción desconocida: ${arg}${NC}"; usage; exit 1 ;;
+  esac
+done
+
 # Check and elevate privileges if needed
 check_root "$@"
 
+if [ -n "$AUTO_ACTION" ]; then
+  check_system || exit 1
+fi
+
 # Start the installer
-main_menu
-exit 0
+case "$AUTO_ACTION" in
+  install)
+    perform_install false false
+    exit $?
+    ;;
+  install-no-drivers)
+    perform_install true false
+    exit $?
+    ;;
+  update)
+    perform_install false true
+    exit $?
+    ;;
+  uninstall)
+    uninstall
+    exit $?
+    ;;
+  status)
+    if systemctl list-unit-files | grep -q ${DAEMON_SERVICE_NAME}; then
+      systemctl status ${DAEMON_SERVICE_NAME} --no-pager -l
+    else
+      echo -e "${YELLOW}DAMX service not found.${NC}"
+    fi
+    exit 0
+    ;;
+  *)
+    main_menu
+    exit 0
+    ;;
+esac

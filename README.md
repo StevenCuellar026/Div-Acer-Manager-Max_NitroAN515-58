@@ -101,6 +101,31 @@ Check your device's compatibility here: [Compatibility List](https://github.com/
 
 ✅ That’s it—you’re all set!
 
+### Installing from this fork's source
+
+This fork vendors the patched driver in `driver/` and runs the daemon from
+Python, so it does not need the packaged `DAMX-GUI/` folder or a PyInstaller
+binary:
+
+```bash
+sudo ./scripts/local-setup.sh --install --yes   # non-interactive
+sudo ./scripts/local-setup.sh                   # interactive menu
+```
+
+Requirements: `build-essential`, headers for the running kernel, `mokutil`,
+`openssl`, `python3`, and the .NET 9 runtime (the .NET 9 SDK only if the GUI has
+not been built yet).
+
+- **Secure Boot:** the installer reuses an already enrolled MOK from
+  `/var/lib/damx/secureboot/` (`MOK.der` or `DAMX-MOK.der`). If none is
+  enrolled, it schedules enrollment and asks for a reboot.
+- **Config:** `/etc/DAMX_Daemon/config.ini` is preserved by `--update`.
+- **Uninstall:** `sudo ./scripts/local-setup.sh --uninstall --yes` restores
+  `acer_wmi` and removes the installed files.
+- Reboot after the first install so the module loads through systemd at boot.
+
+The GUI is available from the application menu or with the `DAMX` command.
+
 ## 🔘 Nitro / PredatorSense Button
 
 During setup you can bind your laptop's dedicated button (the **N** key on

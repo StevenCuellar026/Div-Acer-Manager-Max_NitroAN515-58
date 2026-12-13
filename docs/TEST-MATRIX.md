@@ -113,6 +113,27 @@ cd ~/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/DivAcerManagerMax/bin/Relea
 - Probar perfil, brillo, efecto y fans desde la GUI y confirmar el cambio en sysfs.
 - Adjuntar el log del daemon como `NN-daemon-gui-commands.txt`.
 
+### 6. Instalador (Fase 3)
+
+```zsh
+cd ~/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58
+sudo ./scripts/local-setup.sh --install --yes             # driver + daemon + GUI
+sudo ./scripts/local-setup.sh --install-no-drivers --yes  # solo daemon + GUI
+sudo ./scripts/local-setup.sh --status
+```
+
+- El instalador reutiliza la MOK ya inscrita en `/var/lib/damx/secureboot/`
+  (`MOK.der` o `DAMX-MOK.der`) y verifica la huella SHA-1 real.
+- El target `install` del `Makefile` ya no depende de `all`, así que no
+  reenlaza ni quita la firma al `.ko` que acaba de firmarse.
+- `damx-daemon.service` declara `After=linuwu_sense.service`, de modo que el
+  socket solo se crea cuando el módulo está cargado.
+- La primera ejecución creó el módulo y la GUI, pero el daemon falló porque el
+  instalador buscaba `DAMX-Daemon/` y este fork usa `DAMM-Daemon/`. Corregido:
+  acepta ambos nombres.
+- Tras reiniciar: `linuwu_sense` cargado, `damx-daemon.service` activo y
+  `/var/run/DAMX.sock` presente sin intervención manual.
+
 ## Registro de resultados
 
 | Fecha | Fase | Resultado | Evidencia |
@@ -133,3 +154,5 @@ cd ~/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/DivAcerManagerMax/bin/Relea
 | 2026-12-13 | Fase 2 (RGB) | Brillo 10 %, efecto Breathing y restauración estática | `docs/evidence/2026-12-13/06-08-gui-*.png` + `11-daemon-gui-commands.txt` |
 | 2026-12-13 | Fase 2 (fans) | `30,30` → 5454/5555 RPM y vuelta a `0,0` (Auto) | `docs/evidence/2026-12-13/09-10-gui-*.png` + `11-daemon-gui-commands.txt` |
 | 2026-12-13 | Fase 2 (arreglo) | La GUI reescribía `usb_charging` al iniciar; corregido y verificado sin `set_*` al abrir | `docs/evidence/2026-12-13/11-daemon-gui-commands.txt` |
+| 2026-12-13 | Fase 3 (instalador) | `--install` firmó el módulo, instaló daemon y GUI; el daemon falló por el nombre `DAMM-Daemon/` y se corrigió | `docs/evidence/2026-12-13/13-phase3-install.log.txt` |
+| 2026-12-13 | Fase 3 (reinicio) | Módulo y daemon arrancan solos; socket listo; GUI abre desde `/opt/damx/gui` | `docs/evidence/2026-12-13/12-gui-installed-post-reboot.png` + `14-phase3-post-reboot.txt` |

@@ -1,0 +1,65 @@
+== Fecha ==
+dom 13 dic 2026 16:12:17 -05
+
+== Sistema ==
+Linux 6.12.121+deb13-amd64 x86_64
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+
+== Secure Boot ==
+SecureBoot enabled
+
+== Modulo cargado tras el reinicio ==
+linuwu_sense           73728  0
+sparse_keymap          12288  1 linuwu_sense
+platform_profile       12288  1 linuwu_sense
+rfkill                 40960  10 linuwu_sense,iwlmvm,bluetooth,cfg80211
+video                  81920  5 linuwu_sense,nvidia_wmi_ec_backlight,xe,i915,nvidia_modeset
+wmi                    28672  4 linuwu_sense,video,nvidia_wmi_ec_backlight,wmi_bmof
+
+Firmante: DAMX-AN515-58 Module Signing
+Version driver: 
+Ruta: /lib/modules/6.12.121+deb13-amd64/kernel/drivers/platform/x86/linuwu_sense.ko
+
+== Servicios ==
+linuwu_sense.service -> active=active enabled=enabled
+damx-daemon.service -> active=active enabled=enabled
+
+== Arranque del modulo (oneshot) ==
+● linuwu_sense.service - Linuwu-Sense Acer WMI driver
+     Loaded: loaded (/etc/systemd/system/linuwu_sense.service; enabled; preset: enabled)
+     Active: active (exited) since Sun 2026-12-13 16:10:04 -05; 2min 13s ago
+ Invocation: c6d02254bdbf45fab23d9b305c763cea
+    Process: 1062 ExecStart=/sbin/modprobe linuwu_sense (code=exited, status=0/SUCCESS)
+   Main PID: 1062 (code=exited, status=0/SUCCESS)
+   Mem peak: 1.8M
+        CPU: 4ms
+
+== Socket del daemon ==
+srw-rw-rw- 1 root root 0 dic 13 16:10 /var/run/DAMX.sock
+
+== Consulta al daemon instalado (get_all_settings) ==
+version: 0.5.2
+driver_version: 25.701
+laptop_type: NITRO
+has_four_zone_kb: True
+available_features: ['battery_calibration', 'battery_limiter', 'usb_charging', 'four_zone_mode', 'thermal_profile', 'fan_speed', 'backlight_timeout', 'per_zone_mode']
+thermal_profile: balanced (disponibles: quiet, balanced, balanced-performance, performance)
+per_zone_mode: ff0000,00ff00,0000ff,ffffff,100
+four_zone_mode: 0,0,100,0,0,0,0
+fan_speed: {'cpu': '0', 'gpu': '0'}
+usb_charging: 30
+backlight_timeout: -1
+
+== Permisos sysfs (tmpfiles) ==
+-rw-rw---- root:linuwu_sense /sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/nitro_sense/fan_speed
+-rw-rw---- root:linuwu_sense /sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/four_zoned_kb/four_zone_mode
+
+== Unidades fallidas del sistema ==
+● clamav-freshclam-once.service loaded failed failed Update ClamAV virus database once
+(clamav-freshclam-once no tiene relacion con DAMX)
+
+== GUI instalada ==
+-rwxr-xr-x 1 eveengc eveengc 75304 dic 13 15:33 /opt/damx/gui/DivAcerManagerMax
+-rwxr-xr-x 1 root    root      197 dic 13 16:06 /usr/local/bin/DAMX
+-rw-r--r-- 1 root    root      178 dic 13 16:06 /usr/share/applications/damx.desktop
+Ventana abierta: DAMX (DivAcerManagerMax) 1200x700 -> 12-gui-installed-post-reboot.png

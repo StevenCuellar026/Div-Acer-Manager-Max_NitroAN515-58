@@ -70,6 +70,9 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 | 2026-12-13 | `2026-12-13/10-gui-fan-auto-restored.png` | Vuelta a fans automáticos | ✅ `fan_speed 0,0` |
 | 2026-12-13 | `2026-12-13/11-daemon-gui-commands.txt` | Log del daemon con cada comando de la GUI y lecturas sysfs | ✅ GUI→daemon→driver |
 | 2026-12-13 | `2026-12-13/` (log) | Arreglo del `set_usb_charging` al iniciar la GUI | ✅ ya no escribe al refrescar |
+| 2026-12-13 | `2026-12-13/12-gui-installed-post-reboot.png` | GUI abierta desde `/opt/damx/gui` tras reiniciar | ✅ datos reales |
+| 2026-12-13 | `2026-12-13/13-phase3-install.log.txt` | Instalador v0.9.1: `--install-no-drivers` (daemon + GUI) | ✅ salida 0 |
+| 2026-12-13 | `2026-12-13/14-phase3-post-reboot.txt` | Módulo, servicios, socket, daemon y permisos tras reiniciar | ✅ arranque automático |
 
 ## Pendiente por fase
 
@@ -80,5 +83,5 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 - [ ] Fase 1 (opcional): `backlight_timeout`, `battery_limiter`, calibración y `usb_charging`.
 - [x] Fase 2: capturas de la GUI, log del daemon y control real (perfiles, RGB, brillo, efectos, fans).
 - [ ] Fase 2 (resto): `battery_limiter`, calibración y `usb_charging` desde la GUI.
-- [ ] Fase 3: instalación limpia + reinicio.
+- [x] Fase 3: instalador adaptado, instalación con `--install` y reinicio; el módulo y el daemon arrancan solos.
 - [ ] Fase 4: suspensión/reanudación y actualización de kernel.

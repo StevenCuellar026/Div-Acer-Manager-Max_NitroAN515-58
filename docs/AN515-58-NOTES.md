@@ -140,7 +140,9 @@ Detalles importantes:
   `make -C driver` → `sudo ./scripts/mok-sign.sh` → `sudo insmod driver/src/linuwu_sense.ko`.
 - La clave privada vive en `/var/lib/damx/secureboot/` (root, `0600`) y nunca se sube al repositorio.
 
-Cada vez que se recompile el módulo hay que volver a firmarlo. En la Fase 3 esto se automatiza en el instalador.
+Cada vez que se recompile el módulo hay que volver a firmarlo. Desde la Fase 3
+esto lo automatiza `scripts/local-setup.sh` (firma tras compilar y antes de
+`make install`, sin recompilar entre ambos pasos).
 
 ## 7. Limitaciones de firmware
 
@@ -240,3 +242,41 @@ recibe `get_supported_features` y `get_all_settings`; no aparece ningún `set_*`
 
 El driver devuelve `-1` porque la respuesta del firmware no coincide con los
 valores conocidos (`0x1E0000080000` / `0x80000`). No se usa desde la GUI.
+
+## 12. Instalación (Fase 3)
+
+El instalador de este fork es `scripts/local-setup.sh` v0.9.1. Acepta el layout
+del repositorio (`driver/`, `DAMM-Daemon/`) y también el de un paquete de
+release (`Linuwu-Sense/`, `DAMX-Daemon/`, `DAMX-GUI/`).
+
+```zsh
+sudo ./scripts/local-setup.sh --install --yes             # instalación completa
+sudo ./scripts/local-setup.sh --install-no-drivers --yes  # solo daemon + GUI
+sudo ./scripts/local-setup.sh --update --yes              # conserva la config
+sudo ./scripts/local-setup.sh --uninstall --yes           # restaura acer_wmi
+sudo ./scripts/local-setup.sh --status
+```
+
+Durante la instalación:
+
+- **Firma:** reutiliza la MOK inscrita (`/var/lib/damx/secureboot/MOK.der` o
+  `DAMX-MOK.der`) comparando su huella SHA-1 con `mokutil --list-enrolled`.
+  Si no hay ninguna, genera una y programa la inscripción (requiere reiniciar).
+- **Módulo:** compila, firma y llama a `make install`. El target `install` ya no
+  depende de `all`, por lo que no reenlaza el `.ko` firmado.
+- **Daemon:** se ejecuta desde `/opt/damx/daemon/DAMX-Daemon.py` con
+  `/usr/bin/python3`, como `damx-daemon.service` (`After=linuwu_sense.service`).
+  La config `/etc/DAMX_Daemon/config.ini` se conserva en `--update`.
+- **GUI:** se copia desde `DivAcerManagerMax/bin/Release/net9.0` (o se compila
+  si hay SDK). El lanzador `/usr/local/bin/DAMX` añade `~/.dotnet` al `PATH`
+  cuando el runtime no está en la ruta del sistema.
+- **Permisos:** `driver/Makefile` crea el grupo `linuwu_sense` y aplica
+  `tmpfiles.d` con modo `0660` a los atributos sysfs.
+
+Problema encontrado y corregido durante la fase: el instalador upstream buscaba
+`DAMX-Daemon/`, pero este fork usa `DAMM-Daemon/`; el daemon no se instalaba.
+Ahora detecta cualquiera de los dos y acepta el binario PyInstaller o los `.py`.
+
+Verificado tras reiniciar: `linuwu_sense` cargado y firmado, `damx-daemon.service`
+activo, `/var/run/DAMX.sock` presente y GUI operativa desde `/opt/damx/gui`.
+Evidencias en `docs/evidence/2026-12-13/12-14-*` y `13-phase3-install.log.txt`.

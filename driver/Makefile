@@ -35,7 +35,12 @@ uninstall:
 	@sudo depmod -a
 	@echo "Uninstalled $(MODNAME) and cleaned up related configuration."
 
-install: all
+# Do not depend on "all": the installer signs the module before calling
+# install, and a rebuild here would replace the signed .ko. Build only when
+# the module is missing (for a plain "make install" on a clean tree).
+install:
+	@test -f src/$(MODNAME).ko || $(MAKE) all
+	@sudo rmmod $(MODNAME) 2>/dev/null || true
 	@sudo rmmod acer_wmi 2>/dev/null || true
 	@echo "blacklist acer_wmi" | sudo tee /etc/modprobe.d/blacklist-acer_wmi.conf > /dev/null
 	sudo install -d $(MDIR)
