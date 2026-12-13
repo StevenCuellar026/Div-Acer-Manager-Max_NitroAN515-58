@@ -1,0 +1,56 @@
+== Fecha ==
+2026-12-13 16:16
+
+== Comando ==
+sudo ./scripts/local-setup.sh --install-no-drivers --yes
+(grabado con script; instalador v0.9.1)
+
+== Contexto ==
+Tercera ejecucion sobre el instalador ya corregido. No toca el driver:
+el modulo linuwu_sense ya estaba compilado, firmado y cargado.
+Reinstala daemon y GUI y reinicia damx-daemon.service.
+
+== Salida ==
+Script iniciado en 2026-12-13 16:16:00-05:00 [COMMAND="sudo ./scripts/local-setup.sh --install-no-drivers --yes" TERM="xterm-kitty" TTY="/dev/pts/2" COLUMNS="106" LINES="52"]
+[sudo] contraseña: (oculta)
+Checking system compatibility...
+Detected OS: Debian GNU/Linux 13 (trixie)
+System compatibility check passed.
+Checking for legacy installations...
+No legacy installations found.
+
+Skipping driver installation as requested.
+Installing DAMX-Daemon...
+Using daemon sources: DAMM-Daemon/
+DAMX-Daemon installed and service started successfully!
+Installing DAMX-GUI...
+DAMX-GUI installed successfully!
+Configuring Nitro/PredatorSense Button Hardware Code...
+Skipping Nitro button setup in non-interactive mode.
+DAMX Suite installation completed successfully!
+You can now run the GUI using the DAMX command or from your application launcher.
+
+Service Status:
+● damx-daemon.service - DAMX Daemon for Acer laptops
+     Loaded: loaded (/etc/systemd/system/damx-daemon.service; enabled; preset: enabled)
+     Active: active (running) since Sun 2026-12-13 16:16:07 -05; 1s ago
+ Invocation: edf89e79b0794f5b9c3f00c481011e59
+   Main PID: 10308 (python3)
+      Tasks: 20;38:5:245m (limit: 8895)
+     Memory: 11.7M (peak: 13.2M)
+        CPU: 54ms
+     CGroup: /system.slice/damx-daemon.service
+             └─0;38:5:245m10308 /usr/bin/python3 /opt/damx/daemon/DAMX-Daemon.py
+
+dic 13 16:16:07 debian python3[10308]: 2026-12-13 16:16:07,393 - DAMXDaemon - INFO - Base path: /sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/nitro_sense
+dic 13 16:16:07 debian python3[10308]: 2026-12-13 16:16:07,393 - DAMXDaemon - INFO - Four-zone keyboard: Yes
+dic 13 16:16:07 debian python3[10308]: 2026-12-13 16:16:07,393 - DAMXDaemon - INFO - ENEK5130 HID RGB device: Not found
+dic 13 16:16:07 debian python3[10308]: 2026-12-13 16:16:07,393 - DAMXDaemon - INFO - Available features: battery_limiter, battery_calibration, thermal_profile, per_zone_mode, backlight_timeout, four_zone_mode, fan_speed, usb_charging
+dic 13 16:16:07 debian python3[10308]: 2026-12-13 16:16:07,394 - DAMXDaemon - INFO - Driver Version: 25.701
+dic 13 16:16:07 debian python3[10308]: 2026-12-13 16:16:07,394 - DAMXDaemon - INFO - PowerSourceDetector initialized
+dic 13 16:16:07 debian python3[10308]: 2026-12-13 16:16:07,394 - DAMXDaemon - INFO - Detected features: backlight_timeout, battery_calibration, battery_limiter, fan_speed, four_zone_mode, per_zone_mode, thermal_profile, usb_charging
+dic 13 16:16:07 debian python3[10308]: 2026-12-13 16:16:07,395 - DAMXDaemon - INFO - Switched to AC power
+dic 13 16:16:07 debian python3[10308]: 2026-12-13 16:16:07,396 - DAMXDaemon - INFO - Monitoring power source started
+dic 13 16:16:07 debian python3[10308]: 2026-12-13 16:16:07,396 - DAMXDaemon - INFO - Server listening on /var/run/DAMX.sock
+
+Script terminado en 2026-12-13 16:16:08-05:00 [CÓDIGO_SALIDA_ORDEN="0"]
