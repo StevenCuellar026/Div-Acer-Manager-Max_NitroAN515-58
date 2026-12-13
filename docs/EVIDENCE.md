@@ -12,7 +12,8 @@ docs/evidence/
     ├── 02-fans.txt          # pruebas de ventiladores
     ├── 03-profiles.txt      # pruebas de perfiles térmicos
     ├── 04-rgb.md            # comandos + resultado + fotos/vídeo
-    └── 05-gui/              # capturas de la interfaz
+    ├── NN-gui-*.png         # capturas de la GUI (solo la ventana)
+    └── NN-*.txt             # log del daemon y salidas de sysfs
 ```
 
 ## Reglas
@@ -56,6 +57,19 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 | 2026-12-11 | `2026-12-11/08-rgb-static-fix.txt` | Arreglo del modo 0 y restauración tras recarga | ✅ color uniforme y estado restaurado |
 | 2026-12-11 | `2026-12-11/09-rgb-mode7-guard.txt` | Rechazo del modo 7 | ✅ `-EOPNOTSUPP`, teclado intacto |
 | 2026-12-11 | `2026-12-11/10-fans-profiles-brightness.txt` | Fans, perfiles y brillo | ✅ 8000 RPM, brillo 20/100, perfiles |
+| 2026-12-13 | `2026-12-13/00-gui-dashboard.png` | GUI: CPU/GPU, temperaturas, RPM y batería en vivo | ✅ datos reales |
+| 2026-12-13 | `2026-12-13/01-gui-power-performance.png` | GUI: perfiles y control de fans | ✅ `balanced` y `Auto` |
+| 2026-12-13 | `2026-12-13/02-gui-battery-controls.png` | GUI: calibración, límite de batería y USB PD | ✅ controles visibles |
+| 2026-12-13 | `2026-12-13/03-gui-keyboard-lighting.png` | GUI: 4 zonas y brillo | ✅ `FF0000/00FF00/0000FF/FFFFFF` |
+| 2026-12-13 | `2026-12-13/04-gui-system-settings.png` | GUI: modelo, features, versiones | ✅ 8 features detectadas |
+| 2026-12-13 | `2026-12-13/05-gui-profile-performance.png` | Cambio de perfil desde la GUI | ✅ sysfs `balanced-performance` |
+| 2026-12-13 | `2026-12-13/06-gui-brightness-10.png` | Brillo al 10 % desde la GUI | ✅ `0x19` por canal |
+| 2026-12-13 | `2026-12-13/07-gui-effect-breathing.png` | Efecto Breathing desde la GUI | ✅ `four_zone_mode 1,5,100,...` |
+| 2026-12-13 | `2026-12-13/08-gui-static-restored.png` | RGB estático restaurado | ✅ 4 zonas y brillo 100 % |
+| 2026-12-13 | `2026-12-13/09-gui-fan-manual-30.png` | Fans manuales 30/30 desde la GUI | ✅ 5454/5555 RPM |
+| 2026-12-13 | `2026-12-13/10-gui-fan-auto-restored.png` | Vuelta a fans automáticos | ✅ `fan_speed 0,0` |
+| 2026-12-13 | `2026-12-13/11-daemon-gui-commands.txt` | Log del daemon con cada comando de la GUI y lecturas sysfs | ✅ GUI→daemon→driver |
+| 2026-12-13 | `2026-12-13/` (log) | Arreglo del `set_usb_charging` al iniciar la GUI | ✅ ya no escribe al refrescar |
 
 ## Pendiente por fase
 
@@ -64,6 +78,7 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 - [x] Fase 1: perfiles térmicos.
 - [x] Fase 1: RGB 4 zonas + efectos dinámicos + brillo + vídeo.
 - [ ] Fase 1 (opcional): `backlight_timeout`, `battery_limiter`, calibración y `usb_charging`.
-- [ ] Fase 2: capturas de la GUI y log del daemon.
+- [x] Fase 2: capturas de la GUI, log del daemon y control real (perfiles, RGB, brillo, efectos, fans).
+- [ ] Fase 2 (resto): `battery_limiter`, calibración y `usb_charging` desde la GUI.
 - [ ] Fase 3: instalación limpia + reinicio.
 - [ ] Fase 4: suspensión/reanudación y actualización de kernel.

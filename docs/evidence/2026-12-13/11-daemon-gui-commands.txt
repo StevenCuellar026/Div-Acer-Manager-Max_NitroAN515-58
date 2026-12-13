@@ -1,0 +1,79 @@
+== Fecha ==
+2026-12-13
+
+== Equipo ==
+Acer Nitro AN515-58, BIOS V2.21
+Kernel: 6.12.121+deb13-amd64
+Secure Boot: enabled
+Modulo: linuwu_sense firmado con MOK (PKCS#7, SHA-256)
+
+== Arranque del daemon (GUI reconstruida) ==
+Las lineas siguientes son del log /tmp/opencode/damx-daemon.log con la GUI
+ya recompilada con el arreglo de usb_charging:
+
+2026-12-13 15:33:08,953 - DAMXDaemon - INFO - Processing command: get_supported_features with params: {}
+2026-12-13 15:33:08,963 - DAMXDaemon - INFO - Processing command: get_all_settings with params: {}
+
+No aparece set_usb_charging: la GUI ya no escribe hardware al refrescar ajustes.
+(En el arranque anterior, 15:23:25, si aparecia:
+ set_usb_charging with params: {'level': 30}.)
+
+== Acciones desde la GUI y respuesta del driver ==
+
+1) Perfil termico: clic en "Performance"
+   daemon: set_thermal_profile with params: {'profile': 'balanced-performance'}
+   sysfs:  cat /sys/firmware/acpi/platform_profile
+           balanced-performance
+   (la GUI mapea "Performance" al perfil balanced-performance del firmware)
+
+2) Perfil termico: clic en "Balanced" (restauracion)
+   daemon: set_thermal_profile with params: {'profile': 'balanced'}
+   sysfs:  balanced
+
+3) Brillo del teclado al 10 % + Apply Zone Colors
+   daemon: set_per_zone_mode with params:
+           {'zone1': 'FF0000', 'zone2': '00FF00', 'zone3': '0000FF',
+            'zone4': 'FFFFFF', 'brightness': 10}
+   sysfs:  four_zoned_kb/per_zone_mode
+           190000,001900,000019,191919,10
+   (0x19 = 25 por canal, ~10 % de 255; el slider usa pasos de 10)
+
+4) Brillo de vuelta al 100 % + Apply Zone Colors
+   daemon: set_per_zone_mode with params:
+           {'zone1': 'FF0000', 'zone2': '00FF00', 'zone3': '0000FF',
+            'zone4': 'FFFFFF', 'brightness': 100}
+   sysfs:  per_zone_mode
+           ff0000,00ff00,0000ff,ffffff,100
+
+5) Efecto "Breathing Mode" + Apply Effect
+   daemon: set_four_zone_mode with params:
+           {'mode': 1, 'speed': 5, 'brightness': 100, 'direction': 1,
+            'red': 255, 'green': 255, 'blue': 1}
+   sysfs:  four_zoned_kb/four_zone_mode
+           1,5,100,0,255,255,1
+   (el color es el amarillo del selector; direction se lee como 0)
+
+6) Restauracion del RGB estatico de 4 zonas + Apply Zone Colors
+   daemon: set_per_zone_mode with params:
+           {'zone1': 'FF0000', 'zone2': '00FF00', 'zone3': '0000FF',
+            'zone4': 'FFFFFF', 'brightness': 100}
+   sysfs:  four_zone_mode: 0,0,100,0,0,0,0
+           per_zone_mode:  ff0000,00ff00,0000ff,ffffff,100
+   (modo 0 guarda el color por zona; per_zone_mode lo reporta)
+
+7) Fans manuales al 30 % + Apply Fan Settings
+   daemon: set_fan_speed with params: {'cpu': 30, 'gpu': 30}
+   sysfs:  nitro_sense/fan_speed -> 30,30
+   hwmon6: fan1_input=5454, fan2_input=5555
+   (antes: 4000 / 4477 RPM)
+
+8) Fans de vuelta a Auto
+   daemon: set_fan_speed with params: {'cpu': 0, 'gpu': 0}
+   sysfs:  fan_speed -> 0,0
+   hwmon6: fan1_input=4225, fan2_input=4687 (bajando hacia automatico)
+
+== Resultado ==
+Integracion GUI -> daemon -> driver -> hardware verificada para perfiles,
+RGB estatico, efecto dinamico, brillo y control manual/auto de fans.
+Pendiente: battery limiter, calibracion, USB charging y backlight_timeout
+desde la GUI.

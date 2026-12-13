@@ -27,20 +27,20 @@ Estado real del hardware y de cada función. Se actualiza al final de cada fase.
 
 | Función | Interfaz | Línea base (`acer_wmi`) | Fase 1 (`linuwu_sense`) | Fase 2 (GUI) | Notas |
 |---|---|:---:|:---:|:---:|---|
-| Perfiles térmicos | `/sys/firmware/acpi/platform_profile` | ✅ | ✅ | ⬜ | Opciones: `low-power quiet balanced balanced-performance performance`. No existe `turbo`. `performance` y `balanced` se aplican y se leen de vuelta; sin cambio perceptible en reposo. |
-| Fan automático | `nitro_sense/fan_speed` = `0,0` | ❌ | ✅ | ⬜ | `0,0` devuelve el control al firmware (2054/2222 RPM medidos). |
-| Fan manual | `nitro_sense/fan_speed` = `CPU,GPU` | ❌ | ✅ | ⬜ | Rango 0–100. `100,100` llevó ambos fans a 8000 RPM. |
-| Fan máximo | `nitro_sense/fan_speed` = `100,100` | ❌ | ✅ | ⬜ | Probado 6 s; vuelta a `0,0` correcta. |
-| RGB 4 zonas (estático) | `four_zoned_kb/per_zone_mode` | ❌ | ✅ | ⬜ | Protocolo alternativo (`an515_58_rgb_fix`) probado en hardware: 4 colores y color uniforme vía `four_zone_mode` modo 0. |
-| RGB efectos dinámicos | `four_zoned_kb/four_zone_mode` | ❌ | ⚠️ | ⬜ | Modos 0–6 funcionan. El modo 7 (twinkling) no lo implementa el firmware: apaga el teclado y ahora se rechaza con `-EOPNOTSUPP`. |
-| Brillo del teclado | `per_zone_mode` / `four_zone_mode` | ❌ | ✅ | ⬜ | 0–100. Al 20 % el hardware lee `0x33` por zona; al 100 %, `0xff`. La restauración no duplica el brillo. |
-| Timeout de retroiluminación | `nitro_sense/backlight_timeout` | ❌ | ⬜ | ⬜ | No expuesto por `acer_wmi`. |
+| Perfiles térmicos | `/sys/firmware/acpi/platform_profile` | ✅ | ✅ | ✅ | Opciones: `low-power quiet balanced balanced-performance performance`. No existe `turbo`. La GUI llama `balanced-performance` al botón Performance; se aplica y se lee de vuelta. Sin cambio perceptible en reposo. |
+| Fan automático | `nitro_sense/fan_speed` = `0,0` | ❌ | ✅ | ✅ | `0,0` devuelve el control al firmware (2054/2222 RPM medidos). El botón Auto de la GUI escribe `0,0`. |
+| Fan manual | `nitro_sense/fan_speed` = `CPU,GPU` | ❌ | ✅ | ✅ | Rango 0–100. Por sysfs `100,100` → 8000 RPM; desde la GUI `30,30` → 5454/5555 RPM. |
+| Fan máximo | `nitro_sense/fan_speed` = `100,100` | ❌ | ✅ | ⬜ | Probado por sysfs (8000 RPM); falta pulsar el botón Max de la GUI. |
+| RGB 4 zonas (estático) | `four_zoned_kb/per_zone_mode` | ❌ | ✅ | ✅ | Protocolo alternativo (`an515_58_rgb_fix`): 4 colores, color uniforme y restauración desde la GUI. |
+| RGB efectos dinámicos | `four_zoned_kb/four_zone_mode` | ❌ | ⚠️ | ✅ | Modos 0–6 funcionan; Breathing probado desde la GUI (`1,5,100,...`). El modo 7 (twinkling) no lo implementa el firmware: se rechaza con `-EOPNOTSUPP`. |
+| Brillo del teclado | `per_zone_mode` / `four_zone_mode` | ❌ | ✅ | ✅ | 0–100. Al 20 % el hardware lee `0x33`; al 100 %, `0xff`; desde la GUI al 10 % lee `0x19` (pasos de 10). |
+| Timeout de retroiluminación | `nitro_sense/backlight_timeout` | ❌ | ⬜ | ⬜ | No expuesto por `acer_wmi`. Con `linuwu_sense` devuelve `-1` (respuesta del firmware no reconocida). |
 | Battery limiter | `nitro_sense/battery_limiter` | ❌ | ⬜ | ⬜ | En BIOS ≥ V2.19 el firmware acepta la orden pero no la aplica. |
 | Calibración de batería | `nitro_sense/battery_calibration` | ❌ | ⬜ | ⬜ | No usar sin supervisión. |
-| USB charging | `nitro_sense/usb_charging` | ❌ | ⬜ | ⬜ | Solo con `linuwu_sense`. |
+| USB charging | `nitro_sense/usb_charging` | ❌ | ⬜ | ⬜ | Solo con `linuwu_sense`. La GUI lee el valor del firmware (30 %); el arreglo evita reescribirlo al iniciar. |
 | LCD override | `nitro_sense/lcd_override` | ❌ | ⬜ | ⬜ | Requiere forzar `nitro_v4`; fuera del alcance inicial. |
-| Temperaturas | `hwmon` | ✅ | ✅ | ⬜ | Lectura disponible en la línea base y con `linuwu_sense`. |
-| RPM de fans | `hwmon` | ⬜ | ✅ | ⬜ | `fan1_input`/`fan2_input` en el `hwmon` del módulo. |
+| Temperaturas | `hwmon` | ✅ | ✅ | ✅ | Lectura disponible en la línea base y con `linuwu_sense`; el dashboard muestra CPU/GPU/sistema en vivo. |
+| RPM de fans | `hwmon` | ⬜ | ✅ | ✅ | `fan1_input`/`fan2_input` en el `hwmon` del módulo; visibles en el dashboard. |
 
 ## Protocolo de prueba
 
@@ -97,6 +97,22 @@ sudo dmesg | tail -100
 sudo journalctl -u damx-daemon --no-pager | tail -100
 ```
 
+### 5. GUI y daemon (Fase 2)
+
+```zsh
+sudo pkill -f '[D]AMX-Daemon[.]py'
+sudo -b sh -c 'exec python3 ~/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/DAMM-Daemon/DAMX-Daemon.py -v > /tmp/opencode/damx-daemon.log 2>&1'
+sleep 3
+cd ~/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/DivAcerManagerMax/bin/Release/net9.0
+./DivAcerManagerMax
+```
+
+- Capturar **solo la ventana de DAMX**, no la pantalla completa.
+- Al abrir, el log solo debe mostrar `get_supported_features` y `get_all_settings`;
+  ningún comando `set_*` (la GUI no debe escribir hardware al iniciar).
+- Probar perfil, brillo, efecto y fans desde la GUI y confirmar el cambio en sysfs.
+- Adjuntar el log del daemon como `NN-daemon-gui-commands.txt`.
+
 ## Registro de resultados
 
 | Fecha | Fase | Resultado | Evidencia |
@@ -112,3 +128,8 @@ sudo journalctl -u damx-daemon --no-pager | tail -100
 | 2026-12-11 | Fase 1 (RGB) | Arreglo de M0 (color uniforme) y restauración tras recarga | `docs/evidence/2026-12-11/08-rgb-static-fix.txt` |
 | 2026-12-11 | Fase 1 (RGB) | Modo 7 rechazado con `-EOPNOTSUPP`; el teclado queda intacto | `docs/evidence/2026-12-11/09-rgb-mode7-guard.txt` |
 | 2026-12-11 | Fase 1 (fans/perfiles/brillo) | Fans 8000 RPM y vuelta a automático; brillo 20/100; perfiles aplicados | `docs/evidence/2026-12-11/10-fans-profiles-brightness.txt` |
+| 2026-12-13 | Fase 2 (GUI) | Dashboard y las 5 secciones con datos reales; 8 features detectadas | `docs/evidence/2026-12-13/00-04-gui-*.png` |
+| 2026-12-13 | Fase 2 (perfil) | `Performance` desde la GUI → sysfs `balanced-performance`; restaurado | `docs/evidence/2026-12-13/05-gui-profile-performance.png` + `11-daemon-gui-commands.txt` |
+| 2026-12-13 | Fase 2 (RGB) | Brillo 10 %, efecto Breathing y restauración estática | `docs/evidence/2026-12-13/06-08-gui-*.png` + `11-daemon-gui-commands.txt` |
+| 2026-12-13 | Fase 2 (fans) | `30,30` → 5454/5555 RPM y vuelta a `0,0` (Auto) | `docs/evidence/2026-12-13/09-10-gui-*.png` + `11-daemon-gui-commands.txt` |
+| 2026-12-13 | Fase 2 (arreglo) | La GUI reescribía `usb_charging` al iniciar; corregido y verificado sin `set_*` al abrir | `docs/evidence/2026-12-13/11-daemon-gui-commands.txt` |

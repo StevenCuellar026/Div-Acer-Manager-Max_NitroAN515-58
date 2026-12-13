@@ -203,3 +203,40 @@ make -C driver
 ```
 
 Si `make` termina con `linuwu_sense.ko` y sin errores, el código está bien.
+
+## 11. Integración con DAMX (Fase 2)
+
+Con el módulo cargado, `DAMX-Daemon` v0.5.2 detecta estas features:
+
+```text
+fan_speed, battery_limiter, thermal_profile, four_zone_mode,
+usb_charging, battery_calibration, per_zone_mode, backlight_timeout
+```
+
+Comprobaciones hechas desde la GUI (2026-12-13):
+
+- **Perfiles:** el botón "Performance" envía `balanced-performance`, el nombre que
+  expone el firmware en `platform_profile`; "Balanced" vuelve a `balanced`.
+- **RGB:** el RGB estático de 4 zonas, el brillo y el efecto Breathing se aplican
+  correctamente. El slider de brillo usa pasos de 10: al 10 % el hardware lee
+  `0x19` por canal.
+- **Fans:** "Manual" a 30/30 lleva los fans a ~5454/5555 RPM; "Auto" vuelve a
+  `fan_speed 0,0`.
+- **Modo 0:** `four_zone_mode` sigue reportando `0,0,0` para el color (el EC lo
+  guarda por zona); la GUI usa `per_zone_mode`, que sí devuelve el color real.
+
+### Arreglo: la GUI escribía `usb_charging` al iniciar
+
+Al refrescar los ajustes, `ApplySettingsToUI()` asignaba `SelectedIndex` al
+`ComboBox` de USB charging. Eso disparaba `SelectionChanged`, que reenviaba
+`set_usb_charging` al daemon con el valor leído del firmware (30 %). La GUI no
+debía escribir hardware solo por abrirse.
+
+El arreglo añade un flag `_suppressUsbChargingWrite` alrededor de la asignación
+inicial. Verificado: tras recompilar y reiniciar la GUI, el log del daemon solo
+recibe `get_supported_features` y `get_all_settings`; no aparece ningún `set_*`.
+
+### `backlight_timeout`
+
+El driver devuelve `-1` porque la respuesta del firmware no coincide con los
+valores conocidos (`0x1E0000080000` / `0x80000`). No se usa desde la GUI.

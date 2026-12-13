@@ -100,6 +100,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private TextBlock _thermalProfileInfoText;
     private RadioButton _turboProfileButton;
     private ComboBox _usbChargingComboBox;
+    private bool _suppressUsbChargingWrite;
     private ColorPicker _zone1ColorPicker;
     private ColorPicker _zone2ColorPicker;
     private ColorPicker _zone3ColorPicker;
@@ -485,7 +486,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SetCheckBox(_lcdOverrideCheckBox, IsEnabledSetting(_settings.LcdOverride));
 
         if (_usbChargingComboBox != null)
+        {
+            // Refreshing the UI must not write to the firmware: changing
+            // SelectedIndex fires SelectionChanged, which re-applied the
+            // value on every settings refresh (seen at startup with 30 %).
+            _suppressUsbChargingWrite = true;
             _usbChargingComboBox.SelectedIndex = GetUsbChargingIndex(_settings.UsbCharging);
+            _suppressUsbChargingWrite = false;
+        }
 
         var cpuSpeed = ApplyFanSpeed(_settings.FanSpeed?.Cpu, ref _cpuFanSpeed, _cpuFanSlider, _cpuFanTextBlock);
         var gpuSpeed = ApplyFanSpeed(_settings.FanSpeed?.Gpu, ref _gpuFanSpeed, _gpuFanSlider, _gpuFanTextBlock);
@@ -1069,6 +1077,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private async void UsbChargingComboBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
+        if (_suppressUsbChargingWrite)
+            return;
+
         if (_isConnected && _usbChargingComboBox != null)
         {
             var level = _usbChargingComboBox.SelectedIndex switch
