@@ -1,0 +1,60 @@
+== Fecha ==
+dom 13 dic 2026 16:47:50 -05
+
+== Prueba ==
+Suspension S3 (systemctl suspend) con damx-daemon y la GUI en ejecucion,
+y reanudacion. Kernel: 6.12.121+deb13-amd64. Secure Boot: enabled.
+
+== Estado antes de suspender ==
+== Fecha ==
+dom 13 dic 2026 16:31:36 -05
+== Kernel ==
+6.12.121+deb13-amd64
+== Servicios ==
+active
+active
+== Socket ==
+srw-rw-rw- 1 root root 0 dic 13 16:16 /var/run/DAMX.sock
+== Perfil ACPI ==
+balanced
+== Estado via daemon ==
+thermal_profile: balanced
+per_zone_mode: ffffff,ffffff,ffffff,ffffff,100
+four_zone_mode: 0,0,100,0,0,0,0
+fan_speed: {'cpu': '0', 'gpu': '0'}
+usb_charging: 30
+== GUI ==
+11200 /opt/damx/gui/DivAcerManagerMax
+
+== Estado despues de reanudar ==
+Servicios: linuwu_sense=active damx-daemon=active
+PID del daemon antes y despues: 10308 (no reinicio)
+Socket: srw-rw-rw- root:root /var/run/DAMX.sock
+Proceso GUI: 11200 (vivo)
+perfil     : balanced
+per_zone   : ffffff,ffffff,ffffff,ffffff,100
+four_zone  : 0,0,100,0,0,0,0
+fan_speed  : {'cpu': '0', 'gpu': '0'}
+Perfil ACPI: balanced
+
+== Teclado (comprobacion visual del usuario) ==
+Conservo el mismo color RGB blanco y brillo tras reanudar.
+
+== dmesg: entrada y salida de suspension ==
+[dom 13 dic 16:32:51 2026] PM: suspend entry (deep)
+[dom 13 dic 16:32:53 2026] Restarting tasks ... 
+[dom 13 dic 16:32:53 2026] PM: suspend exit
+
+== dmesg: avisos durante la sesion ==
+Todos los WARNING son de nvidia_drm (550.163.01), ninguno de linuwu_sense:
+     16 /var/lib/dkms/nvidia-current/550.163.01/build/nvidia-drm/nvidia-drm-drv.c:1220
+
+Lineas de linuwu_sense desde el resume (solo consultas informativas):
+[dom 13 dic 16:33:24 2026] linuwu_sense: backlight_timeout get status: 0
+[dom 13 dic 16:33:24 2026] linuwu_sense: battery health query: 2
+[dom 13 dic 16:33:24 2026] linuwu_sense: battery health query: 1
+[dom 13 dic 16:33:24 2026] linuwu_sense: usb charging get status: 1969920
+
+== GUI tras reanudar ==
+Ventana DAMX restaurada (estaba minimizada) y con datos en vivo:
+15-gui-after-resume.png (CPU/GPU, RPM, temperaturas y pico tras el resume).

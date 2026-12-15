@@ -1,0 +1,24 @@
+== Fecha ==
+dom 13 dic 2026 17:00:14 -05
+== Kernel ==
+6.12.118+deb13-amd64
+== Modulo instalado y firmado ==
+/lib/modules/6.12.118+deb13-amd64/kernel/drivers/platform/x86/linuwu_sense.ko
+Firmante: DAMX-AN515-58 Module Signing
+== Cargado ==
+linuwu_sense           73728  0
+== Servicios ==
+linuwu_sense.service: active=active enabled=enabled
+damx-daemon.service: active=active enabled=enabled
+== Socket ==
+srw-rw-rw- 1 root root 0 dic 13 16:59 /var/run/DAMX.sock
+== Daemon ==
+version: 0.5.2 | driver: 25.701 | tipo: NITRO
+features: usb_charging, backlight_timeout, battery_calibration, thermal_profile, per_zone_mode, four_zone_mode, fan_speed, battery_limiter
+perfil: balanced | per_zone: ffffff,ffffff,ffffff,ffffff,100
+fans: {'cpu': '0', 'gpu': '0'}
+== Perfil ACPI ==
+balanced
+== GUI ==
+5660 /opt/damx/gui/DivAcerManagerMax
+Captura: 19-gui-kernel-118.png

@@ -280,3 +280,54 @@ Ahora detecta cualquiera de los dos y acepta el binario PyInstaller o los `.py`.
 Verificado tras reiniciar: `linuwu_sense` cargado y firmado, `damx-daemon.service`
 activo, `/var/run/DAMX.sock` presente y GUI operativa desde `/opt/damx/gui`.
 Evidencias en `docs/evidence/2026-12-13/12-14-*` y `13-phase3-install.log.txt`.
+
+## 13. Suspensión y actualización de kernel (Fase 4)
+
+### Suspensión S3
+
+Probado `systemctl suspend` con el daemon y la GUI en ejecución (kernel
+`6.12.121+deb13-amd64`). Entrada a S3 a las 16:32:51 y salida a las 16:32:53.
+
+- El daemon **no reinicia**: mismo `MainPID` antes y después.
+- El socket `/var/run/DAMX.sock`, el perfil `balanced`, el RGB blanco
+  (`ffffff,…,100`) y los fans (`0,0`) se conservan.
+- El teclado mantiene color y brillo tras reanudar (confirmado visualmente).
+- La GUI reconecta y vuelve a mostrar datos en vivo.
+- `linuwu_sense` solo registra consultas informativas en `dmesg`.
+
+**Avisos de NVIDIA:** durante el resume aparecen `WARNING` en
+`nvidia-drm-drv.c:1220` (`nv_drm_revoke_modeset_permission`), del driver
+NVIDIA 550.163.01. Son ajenos a DAMX y no afectan a `linuwu_sense`.
+
+**Hibernación:** restringida por el lockdown de Secure Boot; no se usa. La
+suspensión S3 sí funciona.
+
+Evidencias: `docs/evidence/2026-12-13/15-gui-after-resume.png` y
+`16-phase4-suspend-resume.txt`.
+
+### Actualización de kernel
+
+Como el módulo se instala por kernel (`/lib/modules/$(uname -r)/...`) y no hay
+DKMS todavía, tras un kernel nuevo el módulo no existe y `linuwu_sense.service`
+falla al hacer `modprobe`. El daemon sigue activo pero sin features
+(`available_features: []`, `laptop_type: UNKNOWN`).
+
+Procedimiento tras actualizar el kernel:
+
+```zsh
+cd ~/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58
+sudo ./scripts/local-setup.sh --install --yes
+```
+
+El instalador reutiliza la MOK inscrita, compila y firma el módulo contra el
+kernel en ejecución, lo instala y levanta los servicios. Verificado arrancando
+en `6.12.118` (sin módulo) y ejecutando `--install`: módulo firmado, servicios
+activos, 8 features y GUI operativa.
+
+Al volver al kernel anterior (`6.12.121`) **no hace falta reinstalar**: su
+`.ko` sigue en `/lib/modules` y los servicios arrancan solos.
+
+Evidencias: `docs/evidence/2026-12-13/17-22-*`.
+
+> **Fase 5 (opcional):** empaquetar el módulo con DKMS para que se reconstruya
+> y firme automáticamente en cada cambio de kernel, sin ejecutar el instalador.

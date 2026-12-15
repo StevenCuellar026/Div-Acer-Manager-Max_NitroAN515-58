@@ -1,0 +1,87 @@
+== Fecha ==
+2026-12-13 16:59
+
+== Contexto ==
+Tras arrancar en 6.12.118 (sin modulo instalado), se ejecuta el instalador
+del fork. Reutiliza la MOK inscrita, compila y firma para este kernel,
+instala y levanta los servicios.
+
+== Comando ==
+sudo ./scripts/local-setup.sh --install --yes
+
+== Salida ==
+Script iniciado en 2026-12-13 16:59:27-05:00 [COMMAND="sudo ./scripts/local-setup.sh --install --yes" TERM="xterm-kitty" TTY="/dev/pts/2" COLUMNS="106" LINES="52"]
+[sudo] contraseña: (oculta)
+Checking system compatibility...
+Detected OS: Debian GNU/Linux 13 (trixie)
+System compatibility check passed.
+Secure Boot is enabled; the Linuwu-Sense module must be signed.
+Using enrolled signing key: MOK.der
+Checking for legacy installations...
+No legacy installations found.
+
+Installing Linuwu-Sense drivers...
+Using driver sources: driver/
+make -C /lib/modules/6.12.118+deb13-amd64/build M=/home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver clean
+make[1]: se entra en el directorio '/usr/src/linux-headers-6.12.118+deb13-amd64'
+  CLEAN   /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/Module.symvers
+make[1]: se sale del directorio '/usr/src/linux-headers-6.12.118+deb13-amd64'
+make -C /lib/modules/6.12.118+deb13-amd64/build M=/home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver modules
+make[1]: se entra en el directorio '/usr/src/linux-headers-6.12.118+deb13-amd64'
+  CC [M]  /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.o
+/home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.c:566:28: warning: ‘quirk_acer_nitro_anv16_41’ defined but not used [-Wunused-variable]
+  566 |  static struct quirk_entry quirk_acer_nitro_anv16_41 = {
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~
+  MODPOST /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/Module.symvers
+  CC [M]  /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.mod.o
+  CC [M]  /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/.module-common.o
+  LD [M]  /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.ko
+  BTF [M] /home/eveengc/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58/driver/src/linuwu_sense.ko
+make[1]: se sale del directorio '/usr/src/linux-headers-6.12.118+deb13-amd64'
+Signing Linuwu-Sense for Secure Boot...
+Module signed by: DAMX-AN515-58 Module Signing
+sudo install -d /lib/modules/6.12.118+deb13-amd64/kernel/drivers/platform/x86
+sudo install -m 644 src/linuwu_sense.ko /lib/modules/6.12.118+deb13-amd64/kernel/drivers/platform/x86
+sudo depmod -a
+sudo modprobe linuwu_sense
+Setting up group and permissions...
+Detected user: eveengc
+sudo usermod -aG linuwu_sense eveengc
+Setting permissions via tmpfiles...
+Detected model directory: nitro_sense
+Module linuwu_sense installed and configured to load at boot.
+Linuwu-Sense drivers installed successfully!
+Installing DAMX-Daemon...
+Using daemon sources: DAMM-Daemon/
+DAMX-Daemon installed and service started successfully!
+Installing DAMX-GUI...
+DAMX-GUI installed successfully!
+Configuring Nitro/PredatorSense Button Hardware Code...
+Skipping Nitro button setup in non-interactive mode.
+DAMX Suite installation completed successfully!
+You can now run the GUI using the DAMX command or from your application launcher.
+
+Service Status:
+● damx-daemon.service - DAMX Daemon for Acer laptops
+     Loaded: loaded (/etc/systemd/system/damx-daemon.service; enabled; preset: enabled)
+     Active: active (running) since Sun 2026-12-13 16:59:41 -05; 1s ago
+ Invocation: 12afb84defcd4b6ba4e85495ad0b4b0a
+   Main PID: 5509 (python3)
+      Tasks: 20;38:5:245m (limit: 8895)
+     Memory: 12.8M (peak: 14.5M)
+        CPU: 51ms
+     CGroup: /system.slice/damx-daemon.service
+             └─0;38:5:245m5509 /usr/bin/python3 /opt/damx/daemon/DAMX-Daemon.py
+
+dic 13 16:59:41 debian python3[5509]: 2026-12-13 16:59:41,636 - DAMXDaemon - INFO - Base path: /sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/nitro_sense
+dic 13 16:59:41 debian python3[5509]: 2026-12-13 16:59:41,636 - DAMXDaemon - INFO - Four-zone keyboard: Yes
+dic 13 16:59:41 debian python3[5509]: 2026-12-13 16:59:41,636 - DAMXDaemon - INFO - ENEK5130 HID RGB device: Not found
+dic 13 16:59:41 debian python3[5509]: 2026-12-13 16:59:41,636 - DAMXDaemon - INFO - Available features: usb_charging, backlight_timeout, battery_calibration, thermal_profile, per_zone_mode, four_zone_mode, fan_speed, battery_limiter
+dic 13 16:59:41 debian python3[5509]: 2026-12-13 16:59:41,637 - DAMXDaemon - INFO - Driver Version: 25.701
+dic 13 16:59:41 debian python3[5509]: 2026-12-13 16:59:41,637 - DAMXDaemon - INFO - PowerSourceDetector initialized
+dic 13 16:59:41 debian python3[5509]: 2026-12-13 16:59:41,637 - DAMXDaemon - INFO - Detected features: backlight_timeout, battery_calibration, battery_limiter, fan_speed, four_zone_mode, per_zone_mode, thermal_profile, usb_charging
+dic 13 16:59:41 debian python3[5509]: 2026-12-13 16:59:41,638 - DAMXDaemon - INFO - Switched to AC power
+dic 13 16:59:41 debian python3[5509]: 2026-12-13 16:59:41,639 - DAMXDaemon - INFO - Monitoring power source started
+dic 13 16:59:41 debian python3[5509]: 2026-12-13 16:59:41,639 - DAMXDaemon - INFO - Server listening on /var/run/DAMX.sock
+
+Script terminado en 2026-12-13 16:59:43-05:00 [CÓDIGO_SALIDA_ORDEN="0"]
