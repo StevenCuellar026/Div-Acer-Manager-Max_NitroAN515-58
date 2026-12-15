@@ -11,7 +11,7 @@
 > [!NOTE]
 > **Fork personal: DAMX para Acer Nitro AN515-58 en Debian 13**
 >
-> Este fork incorporará el protocolo de iluminación RGB de 4 zonas del AN515-58 y adapta el proyecto a Debian 13. Estado actual: **Fase 0 (base y documentación)**.
+> Este fork incorpora el protocolo de iluminación RGB de 4 zonas del AN515-58 y adapta el proyecto a Debian 13. Estado actual: **Fases 0–4 completadas** (driver, RGB, fans, perfiles, daemon/GUI, instalador, suspensión S3 y actualización de kernel).
 > Documentación: [Matriz de pruebas](docs/TEST-MATRIX.md) · [Notas del modelo](docs/AN515-58-NOTES.md) · [Evidencias](docs/EVIDENCE.md).
 > Upstream original: [PXDiv/Div-Acer-Manager-Max](https://github.com/PXDiv/Div-Acer-Manager-Max).
 
@@ -122,6 +122,10 @@ not been built yet).
 - **Config:** `/etc/DAMX_Daemon/config.ini` is preserved by `--update`.
 - **Uninstall:** `sudo ./scripts/local-setup.sh --uninstall --yes` restores
   `acer_wmi` and removes the installed files.
+- **Kernel updates:** the module is installed per kernel and there is no DKMS
+  yet. After a kernel update, run `sudo ./scripts/local-setup.sh --install --yes`
+  to rebuild, sign and install the module for the new kernel. Switching back to
+  a previously used kernel needs no reinstall.
 - Reboot after the first install so the module loads through systemd at boot.
 
 The GUI is available from the application menu or with the `DAMX` command.

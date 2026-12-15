@@ -73,6 +73,14 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 | 2026-12-13 | `2026-12-13/12-gui-installed-post-reboot.png` | GUI abierta desde `/opt/damx/gui` tras reiniciar | ✅ datos reales |
 | 2026-12-13 | `2026-12-13/13-phase3-install.log.txt` | Instalador v0.9.1: `--install-no-drivers` (daemon + GUI) | ✅ salida 0 |
 | 2026-12-13 | `2026-12-13/14-phase3-post-reboot.txt` | Módulo, servicios, socket, daemon y permisos tras reiniciar | ✅ arranque automático |
+| 2026-12-13 | `2026-12-13/15-gui-after-resume.png` | GUI con datos en vivo tras reanudar de S3 | ✅ reconectó al daemon |
+| 2026-12-13 | `2026-12-13/16-phase4-suspend-resume.txt` | Suspensión S3 y reanudación: servicios, PID del daemon, socket, perfil, RGB y fans | ✅ estado intacto, daemon sin reiniciar |
+| 2026-12-13 | `2026-12-13/17-phase4-kernel-118-missing.txt` | Arranque en 6.12.118 sin módulo instalado: fallo esperado | ❌ módulo ausente y servicio en error (esperado) |
+| 2026-12-13 | `2026-12-13/18-phase4-kernel-118-install.log.txt` | Instalador `--install` en 6.12.118: compila, firma e instala | ✅ salida 0, MOK reutilizada |
+| 2026-12-13 | `2026-12-13/19-gui-kernel-118.png` | GUI con datos reales en 6.12.118 tras instalar | ✅ 8 features, perfil y RGB correctos |
+| 2026-12-13 | `2026-12-13/20-phase4-kernel-118-check.txt` | Módulo firmado, servicios, socket y daemon en 6.12.118 | ✅ todo activo |
+| 2026-12-13 | `2026-12-13/21-phase4-back-to-121.txt` | Vuelta a 6.12.121 sin reinstalar: módulo y servicios intactos | ✅ arranque automático |
+| 2026-12-13 | `2026-12-13/22-gui-back-121.png` | GUI tras volver a 6.12.121 | ✅ datos en vivo |
 
 ## Pendiente por fase
 
@@ -84,4 +92,5 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 - [x] Fase 2: capturas de la GUI, log del daemon y control real (perfiles, RGB, brillo, efectos, fans).
 - [ ] Fase 2 (resto): `battery_limiter`, calibración y `usb_charging` desde la GUI.
 - [x] Fase 3: instalador adaptado, instalación con `--install` y reinicio; el módulo y el daemon arrancan solos.
-- [ ] Fase 4: suspensión/reanudación y actualización de kernel.
+- [x] Fase 4: suspensión/reanudación (S3) y actualización de kernel con reinstalación vía `--install`.
+- [ ] Fase 5 (opcional): empaquetado DKMS para que el módulo se reconstruya solo al cambiar de kernel.

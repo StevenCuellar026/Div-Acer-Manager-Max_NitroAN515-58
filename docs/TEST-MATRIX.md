@@ -134,6 +134,41 @@ sudo ./scripts/local-setup.sh --status
 - Tras reiniciar: `linuwu_sense` cargado, `damx-daemon.service` activo y
   `/var/run/DAMX.sock` presente sin intervención manual.
 
+### 7. Suspensión y cambio de kernel (Fase 4)
+
+Suspensión S3:
+
+```zsh
+systemctl suspend
+# al despertar:
+systemctl is-active linuwu_sense.service damx-daemon.service
+ls -l /var/run/DAMX.sock
+cat /sys/firmware/acpi/platform_profile
+```
+
+- El daemon **no debe reiniciar** (`MainPID` igual antes y después).
+- El socket, el perfil, el RGB y los fans deben conservarse.
+- Confirmar visualmente que el teclado mantiene color y brillo (el EC puede apagarlo).
+- Revisar `dmesg` para descartar errores de `linuwu_sense`; los avisos de
+  `nvidia_drm` 550 durante el resume son ajenos a DAMX.
+
+Cambio/actualización de kernel:
+
+```zsh
+uname -r                                  # kernel nuevo, sin módulo
+modinfo linuwu_sense                      # debe fallar: módulo ausente
+systemctl is-active linuwu_sense.service  # failed (esperado)
+cd ~/Desktop/DAMX/Div-Acer-Manager-Max_NitroAN515-58
+sudo ./scripts/local-setup.sh --install --yes
+```
+
+- Tras el instalador: módulo firmado para el kernel nuevo, servicios activos,
+  daemon con las 8 features y GUI operativa.
+- Al volver al kernel anterior **no hace falta reinstalar**: su `.ko` sigue en
+  `/lib/modules` y los servicios arrancan solos.
+- Mientras no exista DKMS (Fase 5), repetir `--install` después de cada
+  actualización de kernel.
+
 ## Registro de resultados
 
 | Fecha | Fase | Resultado | Evidencia |
@@ -156,3 +191,7 @@ sudo ./scripts/local-setup.sh --status
 | 2026-12-13 | Fase 2 (arreglo) | La GUI reescribía `usb_charging` al iniciar; corregido y verificado sin `set_*` al abrir | `docs/evidence/2026-12-13/11-daemon-gui-commands.txt` |
 | 2026-12-13 | Fase 3 (instalador) | `--install` firmó el módulo, instaló daemon y GUI; el daemon falló por el nombre `DAMM-Daemon/` y se corrigió | `docs/evidence/2026-12-13/13-phase3-install.log.txt` |
 | 2026-12-13 | Fase 3 (reinicio) | Módulo y daemon arrancan solos; socket listo; GUI abre desde `/opt/damx/gui` | `docs/evidence/2026-12-13/12-gui-installed-post-reboot.png` + `14-phase3-post-reboot.txt` |
+| 2026-12-13 | Fase 4 (S3) | Suspensión y reanudación: daemon sin reiniciar (PID 10308), socket/perfil/RGB/fans intactos, teclado blanco conservado | `docs/evidence/2026-12-13/15-gui-after-resume.png` + `16-phase4-suspend-resume.txt` |
+| 2026-12-13 | Fase 4 (kernel) | Arranque en 6.12.118 sin módulo: `linuwu_sense.service` failed, daemon sin features (fallo esperado) | `docs/evidence/2026-12-13/17-phase4-kernel-118-missing.txt` |
+| 2026-12-13 | Fase 4 (kernel) | `--install` en 6.12.118: módulo compilado/firmado, servicios activos, 8 features y GUI operativa | `docs/evidence/2026-12-13/18-phase4-kernel-118-install.log.txt` + `19-gui-kernel-118.png` + `20-phase4-kernel-118-check.txt` |
+| 2026-12-13 | Fase 4 (kernel) | Vuelta a 6.12.121 sin reinstalar: módulo firmado intacto y servicios automáticos | `docs/evidence/2026-12-13/21-phase4-back-to-121.txt` + `22-gui-back-121.png` |

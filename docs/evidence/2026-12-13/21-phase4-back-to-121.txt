@@ -1,0 +1,23 @@
+== Fecha ==
+dom 13 dic 2026 17:02:46 -05
+== Kernel tras volver al arranque por defecto ==
+6.12.121+deb13-amd64
+== Modulo para este kernel (no se reinstalo) ==
+/lib/modules/6.12.121+deb13-amd64/kernel/drivers/platform/x86/linuwu_sense.ko
+Firmante: DAMX-AN515-58 Module Signing
+== Cargado ==
+linuwu_sense           73728  0
+== Servicios arrancados solos ==
+linuwu_sense.service: active=active enabled=enabled since=Sun 2026-12-13 17:01:38 -05
+damx-daemon.service: active=active enabled=enabled since=Sun 2026-12-13 17:01:39 -05
+== Socket ==
+srw-rw-rw- 1 root root 0 dic 13 17:01 /var/run/DAMX.sock
+== Daemon ==
+version: 0.5.2 | driver: 25.701 | tipo: NITRO
+features (8): backlight_timeout, battery_calibration, battery_limiter, fan_speed, four_zone_mode, per_zone_mode, thermal_profile, usb_charging
+perfil: balanced | per_zone: ffffff,ffffff,ffffff,ffffff,100 | fans: {'cpu': '0', 'gpu': '0'}
+== Modulo tambien instalado para 6.12.118 (prueba) ==
+/lib/modules/6.12.118+deb13-amd64/kernel/drivers/platform/x86/linuwu_sense.ko
+== GUI ==
+4210 /opt/damx/gui/DivAcerManagerMax
+Captura: 22-gui-back-121.png

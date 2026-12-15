@@ -1,0 +1,15 @@
+== Fecha ==
+dom 13 dic 2026 16:59:02 -05
+== Kernel tras actualizar/cambiar ==
+6.12.118+deb13-amd64
+== Modulo instalado para este kernel ==
+modinfo: ERROR: Module linuwu_sense not found.
+== Servicio del driver ==
+failed
+ExecMainStatus=1
+== Daemon (sin modulo) ==
+active
+available_features: []
+laptop_type: UNKNOWN | has_four_zone_kb: False
+== sysfs ==
+ls: no se puede acceder a '/sys/module/linuwu_sense': No existe el fichero o el directorio
