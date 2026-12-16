@@ -86,6 +86,12 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 | 2026-12-16 | `2026-12-16/03-gui-kernel-122.png` | GUI en 6.12.122 con el módulo DKMS | ✅ datos reales |
 | 2026-12-16 | `2026-12-16/04-phase5-final-install.log.txt` | Instalador `--install --yes` con DKMS y el hook de firma final | ✅ salida 0, `dkms-sign` y servicios activos |
 | 2026-12-16 | `2026-12-16/05-phase5-dkms-121-rebuild.txt` | Reconstrucción DKMS de `6.12.121` para conservar el fallback | ✅ ambos kernels instalados y firmados por DAMX |
+| 2026-12-16 | `2026-12-16/06-phase6-optional-features.txt` | Pruebas Fase 6 vía daemon y GUI: USB charging, battery limiter y backlight timeout | ✅ roundtrip sysfs/GUI y estados restaurados |
+| 2026-12-16 | `2026-12-16/07-gui-optional-battery.png` | GUI Battery Controls: Battery Limit activo, USB 30 % y calibración inactiva | ✅ estados reales |
+| 2026-12-16 | `2026-12-16/08-gui-optional-keyboard.png` | GUI Keyboard Lighting: Backlight Timeout desmarcado | ✅ control visible |
+| 2026-12-16 | `2026-12-16/09-gui-backlight-enabled.png` | GUI: Backlight Timeout marcado → sysfs `1` | ✅ aplicado |
+| 2026-12-16 | `2026-12-16/10-gui-limiter-disabled.png` | GUI: Battery Limit desmarcado → sysfs `0` | ✅ aplicado |
+| 2026-12-16 | `2026-12-16/11-gui-usb-20.png` | GUI: USB charging seleccionado 20 % → sysfs `20` | ✅ aplicado y restaurado a 30 |
 
 ## Pendiente por fase
 
@@ -93,9 +99,10 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 - [x] Fase 1: fans (auto, manual, máximo).
 - [x] Fase 1: perfiles térmicos.
 - [x] Fase 1: RGB 4 zonas + efectos dinámicos + brillo + vídeo.
-- [ ] Fase 1 (opcional): `backlight_timeout`, `battery_limiter`, calibración y `usb_charging`.
+- [x] Fase 1 (opcional): `backlight_timeout`, `battery_limiter` y `usb_charging` probados en Fase 6; calibración no ejecutada.
 - [x] Fase 2: capturas de la GUI, log del daemon y control real (perfiles, RGB, brillo, efectos, fans).
-- [ ] Fase 2 (resto): `battery_limiter`, calibración y `usb_charging` desde la GUI.
+- [x] Fase 2 (resto): `battery_limiter` y `usb_charging` desde la GUI en Fase 6; `battery_calibration` no ejecutada por riesgo.
 - [x] Fase 3: instalador adaptado, instalación con `--install` y reinicio; el módulo y el daemon arrancan solos.
 - [x] Fase 4: suspensión/reanudación (S3) y actualización de kernel con reinstalación vía `--install`.
 - [x] Fase 5: empaquetado DKMS: el módulo se reconstruye, firma y carga solo al cambiar de kernel.
+- [x] Fase 6 (opcionales seguras): `usb_charging`, `battery_limiter` y `backlight_timeout` vía daemon/GUI, con estados restaurados; `battery_calibration` no ejecutada por riesgo de ciclo de descarga/carga.

@@ -11,7 +11,7 @@
 > [!NOTE]
 > **Fork personal: DAMX para Acer Nitro AN515-58 en Debian 13**
 >
-> Este fork incorpora el protocolo de iluminación RGB de 4 zonas del AN515-58 y adapta el proyecto a Debian 13. Estado actual: **Fases 0–5 completadas** (driver, RGB, fans, perfiles, daemon/GUI, instalador, suspensión S3, actualización de kernel y DKMS).
+> Este fork incorpora el protocolo de iluminación RGB de 4 zonas del AN515-58 y adapta el proyecto a Debian 13. Estado actual: **Fases 0–6 completadas** (driver, RGB, fans, perfiles, daemon/GUI, instalador, suspensión S3, actualización de kernel, DKMS y funciones opcionales seguras).
 > Documentación: [Matriz de pruebas](docs/TEST-MATRIX.md) · [Notas del modelo](docs/AN515-58-NOTES.md) · [Evidencias](docs/EVIDENCE.md).
 > Upstream original: [PXDiv/Div-Acer-Manager-Max](https://github.com/PXDiv/Div-Acer-Manager-Max).
 

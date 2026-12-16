@@ -367,3 +367,25 @@ Probado en hardware (2026-12-16):
   ese kernel como fallback, también firmado por DAMX.
 
 Evidencias: `docs/evidence/2026-12-16/01-05-*`.
+
+## 15. Funciones opcionales (Fase 6)
+
+Probadas el 2026-12-16 en `6.12.122` desde el daemon (mismo socket que usa la
+GUI) y desde la GUI instalada, restaurando el estado al terminar:
+
+- **`usb_charging`:** roundtrip `0`/`10`/`20`/`30` vía daemon y cambio
+  30 → 20 → 30 desde la GUI; sysfs refleja cada valor. Se restauró a `30`.
+  No se midió el efecto con el portátil apagado.
+- **`battery_limiter`:** alternado `1 → 0 → 1` desde la GUI y el daemon; sysfs
+  refleja el estado. Se mantiene la limitación conocida: en BIOS ≥ V2.19 el
+  firmware acepta la orden pero no está verificado que aplique el límite del
+  80 % (en la prueba corta: AC conectado, batería al 89 %, `Not charging`).
+- **`backlight_timeout`:** alternado `1 ↔ 0` desde la GUI y el daemon; tras
+  escribir, sysfs lee `1` o `0` correctamente. Al arrancar puede devolver `-1`
+  hasta el primer write. Queda desactivado (`0`); no se midió el apagado físico
+  a los 30 s.
+- **`battery_calibration`:** no ejecutada por riesgo de ciclo de descarga/carga;
+  feature detectada, estado `0`, controles visibles y Stop deshabilitado.
+
+Evidencias: `docs/evidence/2026-12-16/06-phase6-optional-features.txt` y
+`07-11-gui-*.png`.
