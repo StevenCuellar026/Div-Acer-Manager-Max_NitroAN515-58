@@ -1,0 +1,68 @@
+Script iniciado en 2026-12-16 14:03:29-05:00 [COMMAND="sudo ./scripts/local-setup.sh --install --yes" TERM="xterm-kitty" TTY="/dev/pts/1" COLUMNS="141" LINES="34"]
+Checking system compatibility...
+Detected OS: Debian GNU/Linux 13 (trixie)
+System compatibility check passed.
+Secure Boot is enabled; the Linuwu-Sense module must be signed.
+Using enrolled signing key: MOK.der
+Checking for legacy installations...
+No legacy installations found.
+Installing Linuwu-Sense drivers...
+Using driver sources: driver/
+Using DKMS: linuwu_sense/25.701
+Module linuwu_sense/25.701 for kernel 6.12.121+deb13-amd64 (x86_64):
+Before uninstall, this module version was ACTIVE on this kernel.
+Deleting /lib/modules/6.12.121+deb13-amd64/updates/dkms/linuwu_sense.ko.xz
+Running depmod.... done.
+Module linuwu_sense/25.701 for kernel 6.12.122+deb13-amd64 (x86_64):
+Before uninstall, this module version was ACTIVE on this kernel.
+Deleting /lib/modules/6.12.122+deb13-amd64/updates/dkms/linuwu_sense.ko.xz
+Running depmod.... done.
+Deleting module linuwu_sense/25.701 completely from the DKMS tree.
+Creating symlink /var/lib/dkms/linuwu_sense/25.701/source -> /usr/src/linuwu_sense-25.701
+Sign command: /lib/modules/6.12.122+deb13-amd64/build/scripts/sign-file
+Signing key: /var/lib/dkms/mok.key
+Public certificate (MOK): /var/lib/dkms/mok.pub
+Building module(s)... done.
+Signing module /var/lib/dkms/linuwu_sense/25.701/build/src/linuwu_sense.ko
+Running the post_build script... done.
+Installing /lib/modules/6.12.122+deb13-amd64/updates/dkms/linuwu_sense.ko.xz
+Running depmod.... done.
+sudo modprobe linuwu_sense
+Setting up group and permissions...
+Detected user: eveengc
+sudo usermod -aG linuwu_sense eveengc
+Setting permissions via tmpfiles...
+Detected model directory: nitro_sense
+Module linuwu_sense installed and configured to load at boot.
+Linuwu-Sense drivers installed successfully (DKMS)!
+Installing DAMX-Daemon...
+Using daemon sources: DAMM-Daemon/
+DAMX-Daemon installed and service started successfully!
+Installing DAMX-GUI...
+DAMX-GUI installed successfully!
+Configuring Nitro/PredatorSense Button Hardware Code...
+Skipping Nitro button setup in non-interactive mode.
+DAMX Suite installation completed successfully!
+You can now run the GUI using the DAMX command or from your application launcher.
+Service Status:
+● damx-daemon.service - DAMX Daemon for Acer laptops
+     Loaded: loaded (/etc/systemd/system/damx-daemon.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2026-12-16 14:03:57 -05; 1s ago
+ Invocation: a165ee32b1564dedbcfc8d156d40e582
+   Main PID: 58654 (python3)
+      Tasks: 2[0;38:5:245m (limit: 8895)
+     Memory: 12.6M (peak: 13.1M)
+        CPU: 47ms
+     CGroup: /system.slice/damx-daemon.service
+             └─[0;38:5:245m58654 /usr/bin/python3 /opt/damx/daemon/DAMX-Daemon.py
+dic 16 14:03:57 debian python3[58654]: 2026-12-16 14:03:57,882 - DAMXDaemon - INFO - Base path: /sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/nitro_sense
+dic 16 14:03:57 debian python3[58654]: 2026-12-16 14:03:57,882 - DAMXDaemon - INFO - Four-zone keyboard: Yes
+dic 16 14:03:57 debian python3[58654]: 2026-12-16 14:03:57,882 - DAMXDaemon - INFO - ENEK5130 HID RGB device: Not found
+dic 16 14:03:57 debian python3[58654]: 2026-12-16 14:03:57,882 - DAMXDaemon - INFO - Available features: fan_speed, per_zone_mode, backlight_timeout, battery_limiter, four_zone_mode, battery_calibration, thermal_profile, usb_charging
+dic 16 14:03:57 debian python3[58654]: 2026-12-16 14:03:57,882 - DAMXDaemon - INFO - Driver Version: 25.701
+dic 16 14:03:57 debian python3[58654]: 2026-12-16 14:03:57,882 - DAMXDaemon - INFO - PowerSourceDetector initialized
+dic 16 14:03:57 debian python3[58654]: 2026-12-16 14:03:57,882 - DAMXDaemon - INFO - Detected features: backlight_timeout, battery_calibration, battery_limiter, fan_speed, four_zone_mode, per_zone_mode, thermal_profile, usb_charging
+dic 16 14:03:57 debian python3[58654]: 2026-12-16 14:03:57,882 - DAMXDaemon - INFO - Switched to AC power
+dic 16 14:03:57 debian python3[58654]: 2026-12-16 14:03:57,883 - DAMXDaemon - INFO - Monitoring power source started
+dic 16 14:03:57 debian python3[58654]: 2026-12-16 14:03:57,883 - DAMXDaemon - INFO - Server listening on /var/run/DAMX.sock
+Script terminado en 2026-12-16 14:03:59-05:00 [CÓDIGO_SALIDA_ORDEN="0"]

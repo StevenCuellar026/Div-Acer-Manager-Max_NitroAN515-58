@@ -10,7 +10,7 @@ Estado real del hardware y de cada función. Se actualiza al final de cada fase.
 | Placa | `Jimny_ADH` |
 | BIOS | V2.21 (2026-06-09) |
 | Distro | Debian GNU/Linux 13 (trixie) |
-| Kernel | `6.12.121+deb13-amd64` |
+| Kernel | `6.12.122+deb13-amd64` (y `6.12.121` con DKMS) |
 | GPU | Intel UHD + NVIDIA RTX 2050 (GA107) |
 | NVIDIA | 550.163.01 (DKMS) |
 | Secure Boot | Activado |
@@ -166,8 +166,31 @@ sudo ./scripts/local-setup.sh --install --yes
   daemon con las 8 features y GUI operativa.
 - Al volver al kernel anterior **no hace falta reinstalar**: su `.ko` sigue en
   `/lib/modules` y los servicios arrancan solos.
-- Mientras no exista DKMS (Fase 5), repetir `--install` después de cada
+- En la Fase 4 (antes de DKMS) había que repetir `--install` después de cada
   actualización de kernel.
+
+### 8. DKMS y cambio de kernel (Fase 5)
+
+```zsh
+uname -r
+dkms status linuwu_sense
+modinfo -n linuwu_sense
+modinfo -F signer linuwu_sense
+systemctl is-active linuwu_sense.service damx-daemon.service
+sudo ./scripts/local-setup.sh --status
+```
+
+- El instalador usa DKMS si está instalado y el kernel no es LLVM: deja el
+  paquete `linuwu_sense/25.701` en `/usr/src/linuwu_sense-25.701` y el módulo
+  en `/lib/modules/<kernel>/updates/dkms/linuwu_sense.ko.xz`.
+- `POST_BUILD` (`driver/dkms-sign.sh`) firma la copia guardada por DKMS con la
+  MOK DAMX inscrita; `modinfo -F signer` debe mostrar
+  `DAMX-AN515-58 Module Signing` (SHA-256).
+- Tras instalar un kernel nuevo, DKMS lo reconstruye y firma solo: reiniciar en
+  el kernel nuevo y comprobar lo anterior **sin ejecutar el instalador**.
+- Si el instalador recrea el paquete DKMS para el kernel en ejecución y se
+  quiere conservar otro kernel como fallback:
+  `sudo dkms install linuwu_sense/25.701 -k <kernel>`.
 
 ## Registro de resultados
 
@@ -195,3 +218,6 @@ sudo ./scripts/local-setup.sh --install --yes
 | 2026-12-13 | Fase 4 (kernel) | Arranque en 6.12.118 sin módulo: `linuwu_sense.service` failed, daemon sin features (fallo esperado) | `docs/evidence/2026-12-13/17-phase4-kernel-118-missing.txt` |
 | 2026-12-13 | Fase 4 (kernel) | `--install` en 6.12.118: módulo compilado/firmado, servicios activos, 8 features y GUI operativa | `docs/evidence/2026-12-13/18-phase4-kernel-118-install.log.txt` + `19-gui-kernel-118.png` + `20-phase4-kernel-118-check.txt` |
 | 2026-12-13 | Fase 4 (kernel) | Vuelta a 6.12.121 sin reinstalar: módulo firmado intacto y servicios automáticos | `docs/evidence/2026-12-13/21-phase4-back-to-121.txt` + `22-gui-back-121.png` |
+| 2026-12-16 | Fase 5 (DKMS) | `dkms.conf` + `POST_BUILD` firma la copia `.ko.xz` con MOK DAMX; `--install --yes` instala y configura vía DKMS | `docs/evidence/2026-12-16/01-phase5-dkms-status.txt` + `04-phase5-final-install.log.txt` |
+| 2026-12-16 | Fase 5 (kernel 122) | Kernel `6.12.122` instalado por Debian: DKMS reconstruyó/firmó; el arranque cargó módulo, servicios, daemon y GUI sin instalador | `docs/evidence/2026-12-16/02-phase5-kernel-122-boot.txt` + `03-gui-kernel-122.png` |
+| 2026-12-16 | Fase 5 (fallback 121) | Reconstruida la entrada DKMS de `6.12.121`; ambos kernels quedan instalados y firmados por DAMX | `docs/evidence/2026-12-16/05-phase5-dkms-121-rebuild.txt` |

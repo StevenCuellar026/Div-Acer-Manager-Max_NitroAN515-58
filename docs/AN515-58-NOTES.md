@@ -12,7 +12,7 @@ Documento de trabajo del fork. Recoge lo que se sabe del modelo, las decisiones 
 | CPU | Intel 12.ª generación (Alder Lake) |
 | GPU | Intel UHD + NVIDIA RTX 2050 |
 | Distro | Debian 13 (trixie) |
-| Kernel | `6.12.121+deb13-amd64` |
+| Kernel | `6.12.121` / `6.12.122` (DKMS) |
 | Secure Boot | Activado (shim de Debian) |
 
 ## 2. Cadena de control
@@ -307,10 +307,10 @@ Evidencias: `docs/evidence/2026-12-13/15-gui-after-resume.png` y
 
 ### Actualización de kernel
 
-Como el módulo se instala por kernel (`/lib/modules/$(uname -r)/...`) y no hay
-DKMS todavía, tras un kernel nuevo el módulo no existe y `linuwu_sense.service`
-falla al hacer `modprobe`. El daemon sigue activo pero sin features
-(`available_features: []`, `laptop_type: UNKNOWN`).
+En la Fase 4, antes de añadir DKMS (sección 14), el módulo se instalaba por
+kernel (`/lib/modules/$(uname -r)/...`): tras un kernel nuevo el módulo no
+existía y `linuwu_sense.service` fallaba al hacer `modprobe`. El daemon seguía
+activo pero sin features (`available_features: []`, `laptop_type: UNKNOWN`).
 
 Procedimiento tras actualizar el kernel:
 
@@ -329,5 +329,41 @@ Al volver al kernel anterior (`6.12.121`) **no hace falta reinstalar**: su
 
 Evidencias: `docs/evidence/2026-12-13/17-22-*`.
 
-> **Fase 5 (opcional):** empaquetar el módulo con DKMS para que se reconstruya
-> y firme automáticamente en cada cambio de kernel, sin ejecutar el instalador.
+> **Fase 5 (completada):** empaquetar el módulo con DKMS para que se
+> reconstruya y firme automáticamente en cada cambio de kernel, sin ejecutar
+> el instalador. Ver sección 14.
+
+## 14. DKMS (Fase 5)
+
+El módulo se empaqueta con DKMS como `linuwu_sense/25.701`:
+
+- `driver/dkms.conf` declara `AUTOINSTALL="yes"`: al instalar un kernel nuevo,
+  `dkms autoinstall` reconstruye el módulo automáticamente para ese kernel.
+- `MAKE[0]="make KVER=${kernelver}"` compila contra el kernel destino.
+- `POST_BUILD="dkms-sign.sh ${kernelver} src/linuwu_sense.ko"` firma la copia
+  que DKMS guarda (`.ko.xz`, `.ko.gz` o `.ko.zst`): descomprime, añade la firma
+  con la MOK DAMX inscrita de `/var/lib/damx/secureboot/` y recomprime.
+- DKMS firma antes con su clave (`/var/lib/dkms/mok.key`); `modinfo -F signer`
+  muestra la última firma añadida, que es la de DAMX.
+- `scripts/local-setup.sh` usa DKMS si está instalado y el kernel no es LLVM;
+  si no, conserva el flujo `make` + firma. `--status` muestra `dkms status`.
+- `driver/Makefile`: `install` = `install-module` + `config`; `config` hace
+  `rmmod linuwu_sense` y `rmmod acer_wmi` antes de `modprobe` para evitar
+  `EIO`. `uninstall` elimina el paquete DKMS y `/usr/src/linuwu_sense-25.701`.
+
+Probado en hardware (2026-12-16):
+
+- Instalación `--install --yes` con DKMS en `6.12.121`: hook
+  `dkms-sign: signed linuwu_sense.ko.xz ... with MOK.der`, módulo cargado desde
+  `updates/dkms/linuwu_sense.ko.xz`, firmante `DAMX-AN515-58 Module Signing`,
+  servicios activos y daemon con 8 features.
+- Kernel `6.12.122+deb13-amd64` instalado por Debian: DKMS lo reconstruyó,
+  firmó e instaló para 122; un reinicio normal cargó módulo, servicios, socket
+  y GUI **sin ejecutar el instalador**.
+- Última instalación completa con el hook final sobre 122: salida 0.
+- La instalación recrea el paquete DKMS para el kernel en ejecución; después se
+  reconstruyó la entrada de `6.12.121` con
+  `sudo dkms install linuwu_sense/25.701 -k 6.12.121+deb13-amd64` para conservar
+  ese kernel como fallback, también firmado por DAMX.
+
+Evidencias: `docs/evidence/2026-12-16/01-05-*`.
