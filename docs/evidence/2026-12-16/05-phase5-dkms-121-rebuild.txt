@@ -1,0 +1,35 @@
+== Fecha ==
+mié 16 dic 2026 14:09:48 -05
+== Comando ejecutado por el usuario ==
+sudo dkms install linuwu_sense/25.701 -k 6.12.121+deb13-amd64
+
+== Estado DKMS ==
+linuwu_sense/25.701, 6.12.121+deb13-amd64, x86_64: installed
+linuwu_sense/25.701, 6.12.122+deb13-amd64, x86_64: installed
+
+== Kernel en ejecucion ==
+6.12.122+deb13-amd64
+Firmante modulo cargado: DAMX-AN515-58 Module Signing
+
+== Modulo 6.12.121 ==
+-rw-r--r-- 1 root root 31544 dic 16 14:08 /lib/modules/6.12.121+deb13-amd64/updates/dkms/linuwu_sense.ko.xz
+Firmante: DAMX-AN515-58 Module Signing
+Algoritmo: sha256
+
+== Modulo 6.12.122 ==
+-rw-r--r-- 1 root root 31496 dic 16 14:03 /lib/modules/6.12.122+deb13-amd64/updates/dkms/linuwu_sense.ko.xz
+Firmante: DAMX-AN515-58 Module Signing
+
+== Hook de firma (log DKMS de 121) ==
+
+# exit code: 0
+# elapsed time: 00:00:02
+----------------------------------------------------------------
+
+Running the post_build script
+# command: cd /var/lib/dkms/linuwu_sense/25.701/build/ && /var/lib/dkms/linuwu_sense/25.701/build/dkms-sign.sh 6.12.121+deb13-amd64 src/linuwu_sense.ko
+dkms-sign: signed linuwu_sense.ko.xz for 6.12.121+deb13-amd64 with MOK.der
+
+# exit code: 0
+# elapsed time: 00:00:01
+----------------------------------------------------------------

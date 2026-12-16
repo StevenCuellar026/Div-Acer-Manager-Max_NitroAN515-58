@@ -11,7 +11,7 @@
 > [!NOTE]
 > **Fork personal: DAMX para Acer Nitro AN515-58 en Debian 13**
 >
-> Este fork incorpora el protocolo de iluminación RGB de 4 zonas del AN515-58 y adapta el proyecto a Debian 13. Estado actual: **Fases 0–4 completadas** (driver, RGB, fans, perfiles, daemon/GUI, instalador, suspensión S3 y actualización de kernel).
+> Este fork incorpora el protocolo de iluminación RGB de 4 zonas del AN515-58 y adapta el proyecto a Debian 13. Estado actual: **Fases 0–5 completadas** (driver, RGB, fans, perfiles, daemon/GUI, instalador, suspensión S3, actualización de kernel y DKMS).
 > Documentación: [Matriz de pruebas](docs/TEST-MATRIX.md) · [Notas del modelo](docs/AN515-58-NOTES.md) · [Evidencias](docs/EVIDENCE.md).
 > Upstream original: [PXDiv/Div-Acer-Manager-Max](https://github.com/PXDiv/Div-Acer-Manager-Max).
 
@@ -112,9 +112,9 @@ sudo ./scripts/local-setup.sh --install --yes   # non-interactive
 sudo ./scripts/local-setup.sh                   # interactive menu
 ```
 
-Requirements: `build-essential`, headers for the running kernel, `mokutil`,
-`openssl`, `python3`, and the .NET 9 runtime (the .NET 9 SDK only if the GUI has
-not been built yet).
+Requirements: `build-essential`, headers for the running kernel, `dkms`,
+`mokutil`, `openssl`, `python3`, and the .NET 9 runtime (the .NET 9 SDK only
+if the GUI has not been built yet).
 
 - **Secure Boot:** the installer reuses an already enrolled MOK from
   `/var/lib/damx/secureboot/` (`MOK.der` or `DAMX-MOK.der`). If none is
@@ -122,10 +122,12 @@ not been built yet).
 - **Config:** `/etc/DAMX_Daemon/config.ini` is preserved by `--update`.
 - **Uninstall:** `sudo ./scripts/local-setup.sh --uninstall --yes` restores
   `acer_wmi` and removes the installed files.
-- **Kernel updates:** the module is installed per kernel and there is no DKMS
-  yet. After a kernel update, run `sudo ./scripts/local-setup.sh --install --yes`
-  to rebuild, sign and install the module for the new kernel. Switching back to
-  a previously used kernel needs no reinstall.
+- **Kernel updates:** when `dkms` is installed and the kernel is not
+  LLVM-compiled, the installer packages the driver as `linuwu_sense/25.701`.
+  DKMS then rebuilds and signs the module with the enrolled DAMX MOK for each
+  new kernel, so after a kernel update just reboot; no installer run is
+  needed. Without DKMS the installer falls back to building and signing with
+  `make`.
 - Reboot after the first install so the module loads through systemd at boot.
 
 The GUI is available from the application menu or with the `DAMX` command.

@@ -514,6 +514,55 @@ install_build_deps() {
   fi
 }
 
+# Install the driver through DKMS so it is rebuilt and signed automatically
+# when a new kernel is installed. Must run from the driver directory.
+install_drivers_dkms() {
+  local version srcdir kver
+
+  kver=$(uname -r)
+  version=$(sed -n 's/^PACKAGE_VERSION="\(.*\)"/\1/p' dkms.conf 2>/dev/null)
+
+  if [ -z "$version" ]; then
+    echo -e "${RED}Error: could not read PACKAGE_VERSION from driver/dkms.conf.${NC}"
+    return 1
+  fi
+  if [ ! -f "/lib/modules/$kver/build/Makefile" ]; then
+    echo -e "${RED}Error: kernel headers not found for $kver.${NC}"
+    echo "Install them first: sudo apt install linux-headers-$kver"
+    return 1
+  fi
+
+  srcdir="/usr/src/linuwu_sense-$version"
+  echo -e "${BLUE}Using DKMS: linuwu_sense/${version}${NC}"
+
+  install -d "$srcdir/src"
+  install -m 644 Makefile dkms.conf dkms-sign.sh "$srcdir/"
+  install -m 644 src/linuwu_sense.c "$srcdir/src/"
+  chmod 755 "$srcdir/dkms-sign.sh"
+
+  if [ -d "/var/lib/dkms/linuwu_sense/$version" ]; then
+    dkms remove "linuwu_sense/$version" --all || return 1
+  fi
+
+  dkms add "$srcdir" || return 1
+  dkms build "linuwu_sense/$version" -k "$kver" --force || return 1
+  dkms install "linuwu_sense/$version" -k "$kver" --force || return 1
+
+  # Drop the old manually installed copy so the DKMS build is authoritative.
+  rm -f "/lib/modules/$kver/kernel/drivers/platform/x86/linuwu_sense.ko"
+  depmod -a
+
+  stop_manual_daemon
+  /sbin/rmmod linuwu_sense 2>/dev/null || true
+
+  if ! make config; then
+    echo -e "${RED}Error: failed to configure the DKMS-installed module.${NC}"
+    return 1
+  fi
+
+  return 0
+}
+
 install_drivers() {
   local build_args=()
   local signing_status
@@ -546,6 +595,21 @@ install_drivers() {
       cd .. || return 1
       return $signing_status
     fi
+  fi
+
+  # Prefer DKMS: it rebuilds and re-signs the module for every new kernel.
+  if command -v dkms &> /dev/null && [ -f dkms.conf ] && ! is_llvm_kernel; then
+    if ! install_drivers_dkms; then
+      cd .. || return 1
+      pause
+      return 1
+    fi
+    if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+      chown -R "${SUDO_USER}:${SUDO_USER}" . 2>/dev/null || true
+    fi
+    echo -e "${GREEN}Linuwu-Sense drivers installed successfully (DKMS)!${NC}"
+    cd .. || return 1
+    return 0
   fi
 
   # Build driver with appropriate compiler flags
@@ -1174,6 +1238,11 @@ case "$AUTO_ACTION" in
       systemctl status ${DAEMON_SERVICE_NAME} --no-pager -l
     else
       echo -e "${YELLOW}DAMX service not found.${NC}"
+    fi
+    if command -v dkms &> /dev/null; then
+      echo ""
+      echo -e "${BLUE}DKMS status:${NC}"
+      dkms status linuwu_sense 2>/dev/null || true
     fi
     exit 0
     ;;

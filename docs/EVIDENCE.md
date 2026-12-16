@@ -81,6 +81,11 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 | 2026-12-13 | `2026-12-13/20-phase4-kernel-118-check.txt` | Módulo firmado, servicios, socket y daemon en 6.12.118 | ✅ todo activo |
 | 2026-12-13 | `2026-12-13/21-phase4-back-to-121.txt` | Vuelta a 6.12.121 sin reinstalar: módulo y servicios intactos | ✅ arranque automático |
 | 2026-12-13 | `2026-12-13/22-gui-back-121.png` | GUI tras volver a 6.12.121 | ✅ datos en vivo |
+| 2026-12-16 | `2026-12-16/01-phase5-dkms-status.txt` | DKMS `linuwu_sense/25.701` en 121 y 122; hook `POST_BUILD` firma con MOK DAMX | ✅ `DAMX-AN515-58 Module Signing`, 8 features |
+| 2026-12-16 | `2026-12-16/02-phase5-kernel-122-boot.txt` | Arranque en 6.12.122 tras instalar el kernel nuevo sin ejecutar el instalador | ✅ DKMS cargó el módulo y los servicios solos |
+| 2026-12-16 | `2026-12-16/03-gui-kernel-122.png` | GUI en 6.12.122 con el módulo DKMS | ✅ datos reales |
+| 2026-12-16 | `2026-12-16/04-phase5-final-install.log.txt` | Instalador `--install --yes` con DKMS y el hook de firma final | ✅ salida 0, `dkms-sign` y servicios activos |
+| 2026-12-16 | `2026-12-16/05-phase5-dkms-121-rebuild.txt` | Reconstrucción DKMS de `6.12.121` para conservar el fallback | ✅ ambos kernels instalados y firmados por DAMX |
 
 ## Pendiente por fase
 
@@ -93,4 +98,4 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 - [ ] Fase 2 (resto): `battery_limiter`, calibración y `usb_charging` desde la GUI.
 - [x] Fase 3: instalador adaptado, instalación con `--install` y reinicio; el módulo y el daemon arrancan solos.
 - [x] Fase 4: suspensión/reanudación (S3) y actualización de kernel con reinstalación vía `--install`.
-- [ ] Fase 5 (opcional): empaquetado DKMS para que el módulo se reconstruya solo al cambiar de kernel.
+- [x] Fase 5: empaquetado DKMS: el módulo se reconstruye, firma y carga solo al cambiar de kernel.

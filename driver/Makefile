@@ -7,6 +7,9 @@ PWD   := $(shell pwd)
 MDIR  := /lib/modules/$(KVER)/kernel/drivers/platform/x86
 MODNAME := linuwu_sense
 REAL_USER := $(shell echo $${SUDO_USER:-$$(whoami)})
+DKMS_VERSION := $(shell sed -n 's/^PACKAGE_VERSION="\(.*\)"/\1/p' dkms.conf 2>/dev/null)
+
+.PHONY: all clean install install-module config uninstall
 
 all:
 	$(MAKE) -C $(KDIR) M=$(PWD) modules
@@ -15,6 +18,11 @@ clean:
 	$(MAKE) -C $(KDIR) M=$(PWD) clean
 
 uninstall:
+	@if [ -n "$(DKMS_VERSION)" ] && command -v dkms >/dev/null 2>&1 && \
+		dkms status "$(MODNAME)/$(DKMS_VERSION)" 2>/dev/null | grep -q .; then \
+		sudo dkms remove "$(MODNAME)/$(DKMS_VERSION)" --all || true; \
+	fi
+	@if [ -n "$(DKMS_VERSION)" ]; then sudo rm -rf "/usr/src/$(MODNAME)-$(DKMS_VERSION)"; fi
 	@sudo rm -f /etc/modules-load.d/$(MODNAME).conf
 	@sudo rm -f /etc/modprobe.d/blacklist-acer_wmi.conf
 	@sudo systemctl stop linuwu_sense.service
@@ -35,17 +43,25 @@ uninstall:
 	@sudo depmod -a
 	@echo "Uninstalled $(MODNAME) and cleaned up related configuration."
 
-# Do not depend on "all": the installer signs the module before calling
-# install, and a rebuild here would replace the signed .ko. Build only when
-# the module is missing (for a plain "make install" on a clean tree).
-install:
+# One-shot install: copy the locally built module and configure the system.
+# install-module must not depend on "all": the installer signs the module
+# before calling it, and a rebuild would replace the signed .ko.
+install: install-module config
+
+install-module:
 	@test -f src/$(MODNAME).ko || $(MAKE) all
 	@sudo rmmod $(MODNAME) 2>/dev/null || true
 	@sudo rmmod acer_wmi 2>/dev/null || true
-	@echo "blacklist acer_wmi" | sudo tee /etc/modprobe.d/blacklist-acer_wmi.conf > /dev/null
 	sudo install -d $(MDIR)
 	sudo install -m 644 src/$(MODNAME).ko $(MDIR)
 	sudo depmod -a
+
+# Configure the system for the module already installed, either by
+# install-module (local build) or by DKMS (updates/dkms).
+config:
+	@sudo rmmod $(MODNAME) 2>/dev/null || true
+	@sudo rmmod acer_wmi 2>/dev/null || true
+	@echo "blacklist acer_wmi" | sudo tee /etc/modprobe.d/blacklist-acer_wmi.conf > /dev/null
 	@echo "$(MODNAME)" | sudo tee /etc/modules-load.d/$(MODNAME).conf > /dev/null
 	sudo modprobe $(MODNAME)
 	@sudo cp linuwu_sense.service /etc/systemd/system/

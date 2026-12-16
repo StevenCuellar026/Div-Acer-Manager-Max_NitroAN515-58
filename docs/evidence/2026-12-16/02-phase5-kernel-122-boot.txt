@@ -1,0 +1,33 @@
+== Fecha ==
+mié 16 dic 2026 14:01:40 -05
+== Prueba ==
+Arranque normal en 6.12.122, kernel instalado por Debian tras configurar DKMS.
+NO se ejecuto el instalador: el modulo debe compilarse/firmarse/instalarse solo.
+
+== Kernel ==
+6.12.122+deb13-amd64
+Arranque: 2026-12-16 11:42:42
+== Modulo cargado ==
+/lib/modules/6.12.122+deb13-amd64/updates/dkms/linuwu_sense.ko.xz
+Firmante: DAMX-AN515-58 Module Signing
+Algoritmo: sha256
+== Solo DKMS (sin copia manual) ==
+ls: no se puede acceder a '/lib/modules/6.12.122+deb13-amd64/kernel/drivers/platform/x86/linuwu_sense.ko': No existe el fichero o el directorio
+no existe copia manual: correcto
+== DKMS ==
+linuwu_sense/25.701, 6.12.121+deb13-amd64, x86_64: installed
+linuwu_sense/25.701, 6.12.122+deb13-amd64, x86_64: installed
+== Modulos ==
+linuwu_sense           73728  0
+== Servicios arrancados solos ==
+linuwu_sense.service: active / enabled / Wed 2026-12-16 11:42:48 -05
+damx-daemon.service: active / enabled / Wed 2026-12-16 11:42:49 -05
+== Socket ==
+srw-rw-rw- 1 root root 0 dic 16 11:42 /var/run/DAMX.sock
+== Daemon ==
+version: 0.5.2 | driver: 25.701 | tipo: NITRO
+features (8): backlight_timeout, battery_calibration, battery_limiter, fan_speed, four_zone_mode, per_zone_mode, thermal_profile, usb_charging
+perfil: performance | per_zone: 4c1063,4c1063,4c1063,4c1063,70 | fans: {'cpu': '0', 'gpu': '0'}
+== GUI ==
+55560 /opt/damx/gui/DivAcerManagerMax
+Captura: 03-gui-kernel-122.png
