@@ -106,3 +106,4 @@ print 100,100 | sudo tee "$BASE/nitro_sense/fan_speed" 2>&1 | tee -a docs/eviden
 - [x] Fase 4: suspensión/reanudación (S3) y actualización de kernel con reinstalación vía `--install`.
 - [x] Fase 5: empaquetado DKMS: el módulo se reconstruye, firma y carga solo al cambiar de kernel.
 - [x] Fase 6 (opcionales seguras): `usb_charging`, `battery_limiter` y `backlight_timeout` vía daemon/GUI, con estados restaurados; `battery_calibration` no ejecutada por riesgo de ciclo de descarga/carga.
+- [x] Fase 7: cierre documental, notas de release y preparación del tag `v0.5.2-an515-58.1` (tag y release en GitHub tras mergear la PR de cierre).

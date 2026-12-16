@@ -389,3 +389,15 @@ GUI) y desde la GUI instalada, restaurando el estado al terminar:
 
 Evidencias: `docs/evidence/2026-12-16/06-phase6-optional-features.txt` y
 `07-11-gui-*.png`.
+
+## 16. Cierre y release (Fase 7)
+
+El fork queda cerrado como release `v0.5.2-an515-58.1` (base DAMX-Daemon
+`0.5.2`, DKMS `linuwu_sense/25.701`, fecha 2026-12-16), con las fases 0–6
+verificadas en hardware y las limitaciones de firmware documentadas.
+
+- Estado de cierre: `docs/RELEASE.md`.
+- Notas para GitHub: `docs/releases/v0.5.2-an515-58.1.md`.
+- Evidencias: `docs/EVIDENCE.md` y `docs/TEST-MATRIX.md`.
+- Publicación: tag anotado `v0.5.2-an515-58.1` sobre `main` tras mergear la PR
+  de cierre y release en GitHub desde ese tag.
