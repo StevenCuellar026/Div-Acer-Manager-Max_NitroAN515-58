@@ -215,6 +215,22 @@ cat /sys/class/power_supply/BAT1/status
   descarga/carga. Dejar documentado el estado (`0`, `Not calibrating`) y no
   pulsar Start.
 
+### 10. Verificación final y release (Fase 7)
+
+```zsh
+uname -r
+dkms status linuwu_sense
+modinfo -F signer linuwu_sense
+systemctl is-active linuwu_sense.service damx-daemon.service
+git ls-remote --tags origin | grep v0.5.2-an515-58.1
+```
+
+- Estado final esperado: módulo cargado desde `updates/dkms`, firmado por
+  `DAMX-AN515-58 Module Signing`, servicios activos y socket presente.
+- El cierre documental y los pasos de publicación del tag/release están en
+  `docs/RELEASE.md`; las notas para GitHub en
+  `docs/releases/v0.5.2-an515-58.1.md`.
+
 ## Registro de resultados
 
 | Fecha | Fase | Resultado | Evidencia |
@@ -246,3 +262,4 @@ cat /sys/class/power_supply/BAT1/status
 | 2026-12-16 | Fase 5 (fallback 121) | Reconstruida la entrada DKMS de `6.12.121`; ambos kernels quedan instalados y firmados por DAMX | `docs/evidence/2026-12-16/05-phase5-dkms-121-rebuild.txt` |
 | 2026-12-16 | Fase 6 (daemon/sysfs) | `usb_charging` 0/10/20/30 y `battery_limiter` 0/1 con roundtrip sysfs; `backlight_timeout` 0↔1 y `battery_calibration` no ejecutada | `docs/evidence/2026-12-16/06-phase6-optional-features.txt` |
 | 2026-12-16 | Fase 6 (GUI) | GUI: Battery Limit, USB 30→20→30 y Backlight Timeout 0↔1 reflejados en sysfs; estados restaurados | `docs/evidence/2026-12-16/07-11-gui-*.png` + `06-phase6-optional-features.txt` |
+| 2026-12-16 | Fase 7 (cierre) | Documentación de cierre, notas de release y checklist para publicar `v0.5.2-an515-58.1` | `docs/RELEASE.md` + `docs/releases/v0.5.2-an515-58.1.md` |
