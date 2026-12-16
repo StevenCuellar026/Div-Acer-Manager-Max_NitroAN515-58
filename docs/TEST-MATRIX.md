@@ -25,22 +25,22 @@ Estado real del hardware y de cada función. Se actualiza al final de cada fase.
 
 ## Matriz
 
-| Función | Interfaz | Línea base (`acer_wmi`) | Fase 1 (`linuwu_sense`) | Fase 2 (GUI) | Notas |
-|---|---|:---:|:---:|:---:|---|
-| Perfiles térmicos | `/sys/firmware/acpi/platform_profile` | ✅ | ✅ | ✅ | Opciones: `low-power quiet balanced balanced-performance performance`. No existe `turbo`. La GUI llama `balanced-performance` al botón Performance; se aplica y se lee de vuelta. Sin cambio perceptible en reposo. |
-| Fan automático | `nitro_sense/fan_speed` = `0,0` | ❌ | ✅ | ✅ | `0,0` devuelve el control al firmware (2054/2222 RPM medidos). El botón Auto de la GUI escribe `0,0`. |
-| Fan manual | `nitro_sense/fan_speed` = `CPU,GPU` | ❌ | ✅ | ✅ | Rango 0–100. Por sysfs `100,100` → 8000 RPM; desde la GUI `30,30` → 5454/5555 RPM. |
-| Fan máximo | `nitro_sense/fan_speed` = `100,100` | ❌ | ✅ | ⬜ | Probado por sysfs (8000 RPM); falta pulsar el botón Max de la GUI. |
-| RGB 4 zonas (estático) | `four_zoned_kb/per_zone_mode` | ❌ | ✅ | ✅ | Protocolo alternativo (`an515_58_rgb_fix`): 4 colores, color uniforme y restauración desde la GUI. |
-| RGB efectos dinámicos | `four_zoned_kb/four_zone_mode` | ❌ | ⚠️ | ✅ | Modos 0–6 funcionan; Breathing probado desde la GUI (`1,5,100,...`). El modo 7 (twinkling) no lo implementa el firmware: se rechaza con `-EOPNOTSUPP`. |
-| Brillo del teclado | `per_zone_mode` / `four_zone_mode` | ❌ | ✅ | ✅ | 0–100. Al 20 % el hardware lee `0x33`; al 100 %, `0xff`; desde la GUI al 10 % lee `0x19` (pasos de 10). |
-| Timeout de retroiluminación | `nitro_sense/backlight_timeout` | ❌ | ⬜ | ⬜ | No expuesto por `acer_wmi`. Con `linuwu_sense` devuelve `-1` (respuesta del firmware no reconocida). |
-| Battery limiter | `nitro_sense/battery_limiter` | ❌ | ⬜ | ⬜ | En BIOS ≥ V2.19 el firmware acepta la orden pero no la aplica. |
-| Calibración de batería | `nitro_sense/battery_calibration` | ❌ | ⬜ | ⬜ | No usar sin supervisión. |
-| USB charging | `nitro_sense/usb_charging` | ❌ | ⬜ | ⬜ | Solo con `linuwu_sense`. La GUI lee el valor del firmware (30 %); el arreglo evita reescribirlo al iniciar. |
-| LCD override | `nitro_sense/lcd_override` | ❌ | ⬜ | ⬜ | Requiere forzar `nitro_v4`; fuera del alcance inicial. |
-| Temperaturas | `hwmon` | ✅ | ✅ | ✅ | Lectura disponible en la línea base y con `linuwu_sense`; el dashboard muestra CPU/GPU/sistema en vivo. |
-| RPM de fans | `hwmon` | ⬜ | ✅ | ✅ | `fan1_input`/`fan2_input` en el `hwmon` del módulo; visibles en el dashboard. |
+| Función | Interfaz | Línea base (`acer_wmi`) | Fase 1 (`linuwu_sense`) | Fase 2 (GUI) | Fase 6 (opcional) | Notas |
+|---|---|:---:|:---:|:---:|:---:|---|
+| Perfiles térmicos | `/sys/firmware/acpi/platform_profile` | ✅ | ✅ | ✅ | — | Opciones: `low-power quiet balanced balanced-performance performance`. No existe `turbo`. La GUI llama `balanced-performance` al botón Performance; se aplica y se lee de vuelta. Sin cambio perceptible en reposo. |
+| Fan automático | `nitro_sense/fan_speed` = `0,0` | ❌ | ✅ | ✅ | — | `0,0` devuelve el control al firmware (2054/2222 RPM medidos). El botón Auto de la GUI escribe `0,0`. |
+| Fan manual | `nitro_sense/fan_speed` = `CPU,GPU` | ❌ | ✅ | ✅ | — | Rango 0–100. Por sysfs `100,100` → 8000 RPM; desde la GUI `30,30` → 5454/5555 RPM. |
+| Fan máximo | `nitro_sense/fan_speed` = `100,100` | ❌ | ✅ | ⬜ | — | Probado por sysfs (8000 RPM); falta pulsar el botón Max de la GUI. |
+| RGB 4 zonas (estático) | `four_zoned_kb/per_zone_mode` | ❌ | ✅ | ✅ | — | Protocolo alternativo (`an515_58_rgb_fix`): 4 colores, color uniforme y restauración desde la GUI. |
+| RGB efectos dinámicos | `four_zoned_kb/four_zone_mode` | ❌ | ⚠️ | ✅ | — | Modos 0–6 funcionan; Breathing probado desde la GUI (`1,5,100,...`). El modo 7 (twinkling) no lo implementa el firmware: se rechaza con `-EOPNOTSUPP`. |
+| Brillo del teclado | `per_zone_mode` / `four_zone_mode` | ❌ | ✅ | ✅ | — | 0–100. Al 20 % el hardware lee `0x33`; al 100 %, `0xff`; desde la GUI al 10 % lee `0x19` (pasos de 10). |
+| Timeout de retroiluminación | `nitro_sense/backlight_timeout` | ❌ | ⬜ | ⬜ | ⚠️ | Fase 6: GUI y sysfs escriben `0`/`1` y leen el valor tras escribir; al arrancar puede devolver `-1` (respuesta no reconocida hasta el primer write). No se midió el apagado físico a los 30 s. |
+| Battery limiter | `nitro_sense/battery_limiter` | ❌ | ⬜ | ⬜ | ⚠️ | Fase 6: GUI y sysfs aceptan `0`/`1` y reflejan el estado. En BIOS ≥ V2.19 el firmware acepta la orden pero no está verificado que aplique el límite del 80 % (limitación conocida). |
+| Calibración de batería | `nitro_sense/battery_calibration` | ❌ | ⬜ | ⬜ | ⬜ | Fase 6: feature detectada y controles visibles (`Not calibrating`, Stop deshabilitado); no ejecutada por riesgo de ciclo de descarga/carga. No usar sin supervisión. |
+| USB charging | `nitro_sense/usb_charging` | ❌ | ⬜ | ⬜ | ✅ | Fase 6: probado 0/10/20/30 % vía daemon y 30→20→30 desde la GUI; sysfs refleja el valor y se restauró 30 %. Efecto con el portátil apagado no medido. La GUI lee el valor del firmware y no lo reescribe al iniciar. |
+| LCD override | `nitro_sense/lcd_override` | ❌ | ⬜ | ⬜ | — | Requiere forzar `nitro_v4`; fuera del alcance inicial. |
+| Temperaturas | `hwmon` | ✅ | ✅ | ✅ | — | Lectura disponible en la línea base y con `linuwu_sense`; el dashboard muestra CPU/GPU/sistema en vivo. |
+| RPM de fans | `hwmon` | ⬜ | ✅ | ✅ | — | `fan1_input`/`fan2_input` en el `hwmon` del módulo; visibles en el dashboard. |
 
 ## Protocolo de prueba
 
@@ -192,6 +192,29 @@ sudo ./scripts/local-setup.sh --status
   quiere conservar otro kernel como fallback:
   `sudo dkms install linuwu_sense/25.701 -k <kernel>`.
 
+### 9. Funciones opcionales (Fase 6)
+
+```zsh
+BASE=/sys/module/linuwu_sense/drivers/platform:acer-wmi/acer-wmi/nitro_sense
+for f in usb_charging battery_limiter battery_calibration backlight_timeout; do
+  print "$f = $(cat "$BASE/$f")"
+done
+cat /sys/class/power_supply/BAT1/capacity
+cat /sys/class/power_supply/BAT1/status
+```
+
+- Probar desde la GUI (`Battery Controls` y `Keyboard Lighting`) y confirmar el
+  valor en sysfs tras cada cambio; restaurar el estado inicial al terminar.
+- **USB charging:** niveles `0`, `10`, `20`, `30`; el selector de la GUI cambia
+  el valor (probado 30 → 20 → 30) y sysfs lo refleja.
+- **Battery limiter:** alternar `0`/`1`; el firmware puede aceptar la orden sin
+  aplicar el límite del 80 % (limitación de BIOS ≥ V2.19).
+- **Backlight timeout:** alternar `0`/`1`; tras el primer write la lectura
+  devuelve `0`/`1` (al arrancar puede mostrar `-1`).
+- **Battery calibration:** no ejecutar sin supervisión; inicia un ciclo de
+  descarga/carga. Dejar documentado el estado (`0`, `Not calibrating`) y no
+  pulsar Start.
+
 ## Registro de resultados
 
 | Fecha | Fase | Resultado | Evidencia |
@@ -221,3 +244,5 @@ sudo ./scripts/local-setup.sh --status
 | 2026-12-16 | Fase 5 (DKMS) | `dkms.conf` + `POST_BUILD` firma la copia `.ko.xz` con MOK DAMX; `--install --yes` instala y configura vía DKMS | `docs/evidence/2026-12-16/01-phase5-dkms-status.txt` + `04-phase5-final-install.log.txt` |
 | 2026-12-16 | Fase 5 (kernel 122) | Kernel `6.12.122` instalado por Debian: DKMS reconstruyó/firmó; el arranque cargó módulo, servicios, daemon y GUI sin instalador | `docs/evidence/2026-12-16/02-phase5-kernel-122-boot.txt` + `03-gui-kernel-122.png` |
 | 2026-12-16 | Fase 5 (fallback 121) | Reconstruida la entrada DKMS de `6.12.121`; ambos kernels quedan instalados y firmados por DAMX | `docs/evidence/2026-12-16/05-phase5-dkms-121-rebuild.txt` |
+| 2026-12-16 | Fase 6 (daemon/sysfs) | `usb_charging` 0/10/20/30 y `battery_limiter` 0/1 con roundtrip sysfs; `backlight_timeout` 0↔1 y `battery_calibration` no ejecutada | `docs/evidence/2026-12-16/06-phase6-optional-features.txt` |
+| 2026-12-16 | Fase 6 (GUI) | GUI: Battery Limit, USB 30→20→30 y Backlight Timeout 0↔1 reflejados en sysfs; estados restaurados | `docs/evidence/2026-12-16/07-11-gui-*.png` + `06-phase6-optional-features.txt` |

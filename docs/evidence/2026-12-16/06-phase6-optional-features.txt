@@ -1,0 +1,58 @@
+== Fecha ==
+Wed Dec 16 14:17:25 -05 2026
+== Kernel ==
+6.12.122+deb13-amd64
+== Estado inicial (sysfs) ==
+usb_charging = 30
+battery_limiter = 1
+battery_calibration = 0
+backlight_timeout = -1
+== Estado inicial (daemon) ==
+{"backlight_timeout": "-1", "battery_calibration": "0", "battery_limiter": "1", "usb_charging": "30"}
+
+== Prueba: usb_charging ==
+set_usb_charging level=0 -> success=True error=None | sysfs=0
+set_usb_charging level=10 -> success=True error=None | sysfs=10
+set_usb_charging level=20 -> success=True error=None | sysfs=20
+set_usb_charging level=30 -> success=True error=None | sysfs=30
+Restaurado a 30 (valor inicial).
+
+== Prueba: battery_limiter ==
+set_battery_limiter enabled=false -> success=True error=None | sysfs=0
+set_battery_limiter enabled=true -> success=True error=None | sysfs=1
+Restaurado a 1 (valor inicial).
+
+== Prueba: backlight_timeout ==
+set_backlight_timeout enabled=true -> success=True error=None | sysfs=1
+set_backlight_timeout enabled=false -> success=True error=None | sysfs=0
+Escrito 0 (timeout desactivado); el sysfs devuelve -1 antes y despues.
+
+== battery_calibration (no ejecutada) ==
+Valor actual sysfs = 0
+No se inicia por riesgo de ciclo de descarga/carga; se documenta como no probada.
+
+== Estado final (sysfs) ==
+usb_charging = 30
+battery_limiter = 1
+battery_calibration = 0
+backlight_timeout = 0
+== Estado final (daemon) ==
+{"backlight_timeout": "0", "battery_calibration": "0", "battery_limiter": "1", "usb_charging": "30"}
+
+== Pruebas desde la GUI (DAMX instalada, /opt/damx/gui) ==
+07-gui-optional-battery.png: Battery Controls; Battery Limit marcado (sysfs=1), USB 30%, calibracion en 'Not calibrating'.
+Battery Limit: clic para desmarcar -> sysfs=0 (10-gui-limiter-disabled.png); clic para marcar -> sysfs=1.
+USB charging: selector 30% -> Up+Enter -> sysfs=20 (11-gui-usb-20.png); Down+Enter -> sysfs=30.
+08-gui-optional-keyboard.png: Keyboard Lighting; Backlight Timeout desmarcado (sysfs=0).
+Backlight Timeout: clic para marcar -> sysfs=1 (09-gui-backlight-enabled.png); clic para desmarcar -> sysfs=0.
+battery_calibration: no se pulso Start Calibration (riesgo de ciclo de descarga/carga); estado 0 y boton Stop deshabilitado.
+
+== Nota sobre battery_limiter ==
+El sysfs acepta 0/1 y la GUI refleja ambos estados. En la prueba corta: AC online=1, BAT1 capacity=89%, status=Not charging. No se concluye efecto de limite de carga de una prueba corta; sigue la limitacion conocida del firmware en BIOS >= V2.19.
+
+== Estado final tras cerrar la GUI ==
+usb_charging = 30
+battery_limiter = 1
+battery_calibration = 0
+backlight_timeout = 0
+Daemon: active | Modulo: active
